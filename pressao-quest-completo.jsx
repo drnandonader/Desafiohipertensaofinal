@@ -1196,134 +1196,213 @@ function M4Result({score,perfect,totalScore,playerName,onNext,onRestart}){
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
-// MÓDULO 5 — CONSEQUÊNCIAS DA HIPERTENSÃO NÃO CONTROLADA
+// MÓDULO 5 — CONSEQUÊNCIAS (SIMULAÇÃO NARRATIVA)
 // ═══════════════════════════════════════════════════════════════════════════════
-const M5_CARDS=[
-  {id:1,organ:"🧠",title:"AVC — Derrame Cerebral",color:C.red,desc:"A pressão alta rompe ou entope vasos no cérebro, causando paralisia, perda de fala ou morte.",stat:"A HAS é responsável por 70% dos AVCs no Brasil",tip:"Cada 10 mmHg de redução na PA sistólica corta o risco de AVC em 41%"},
-  {id:2,organ:"💔",title:"Infarto do Miocárdio",color:C.red,desc:"O coração trabalhando contra alta pressão engrossa e enfraquece, podendo sofrer infarto.",stat:"Hipertensos têm 3× mais risco de infarto",tip:"Controlar a PA reduz o risco de infarto em até 25%"},
-  {id:3,organ:"🫘",title:"Insuficiência Renal",color:C.orange,desc:"Os rins filtram o sangue sob pressão constante. A HAS danifica os vasos renais progressivamente.",stat:"A HAS é a 2ª causa de insuficiência renal no Brasil",tip:"Manter PA < 130/80 mmHg protege a função dos rins"},
-  {id:4,organ:"👁️",title:"Perda de Visão",color:C.orange,desc:"Os vasos da retina se rompem ou endurecem com a pressão alta, causando retinopatia hipertensiva.",stat:"50% dos hipertensos têm alterações oculares",tip:"Consultas oftalmológicas regulares detectam a retinopatia cedo"},
-  {id:5,organ:"🫁",title:"Insuficiência Cardíaca",color:C.yellow,desc:"Com o tempo, o coração não aguenta bombear contra a alta resistência e entra em falência.",stat:"HAS é a principal causa de insuficiência cardíaca",tip:"Medicamentos anti-hipertensivos reduzem internações por IC em 50%"},
-  {id:6,organ:"🧩",title:"Demência Vascular",color:C.yellow,desc:"Microlesões cerebrais causadas pela HAS ao longo dos anos comprometem memória e raciocínio.",stat:"HAS na meia-idade triplica o risco de demência",tip:"Controlar PA desde a adolescência protege o cérebro para sempre"},
+const M5_SCENARIOS=[
+  {id:"avc",icon:"🧠",title:"AVC",color:C.red,
+   intro:"João, 45 anos. Pressão 180/110 mmHg há meses sem tratamento. Hoje tudo muda.",
+   steps:[
+     {sit:"João acorda com fraqueza no lado direito do corpo e fala embaralhada.",
+      choices:[
+        {t:"Deitar e esperar passar",dmg:40,ok:false,fb:"❌ Cada minuto sem atendimento destrói neurônios. João perdeu função permanentemente."},
+        {t:"Tomar analgésico e observar",dmg:25,ok:false,fb:"⚠️ Analgésico não trata AVC. O atraso agravou o dano cerebral."},
+        {t:"Ligar SAMU (192) agora",dmg:0,ok:true,fb:"✅ O SAMU iniciou tratamento no caminho. Neurônios foram salvos."}]},
+     {sit:"No hospital, o médico pergunta quando os sintomas começaram exatamente.",
+      choices:[
+        {t:"\"Não sei ao certo…\"",dmg:30,ok:false,fb:"❌ Sem horário exato, o trombolítico não pode ser usado. Tratamento limitado."},
+        {t:"\"Vi no relógio — faz 2 horas\"",dmg:0,ok:true,fb:"✅ O trombolítico age até 4,5h. Saber o horário salvou João da paralisia permanente."},
+        {t:"\"É desde ontem\"",dmg:40,ok:false,fb:"❌ Com mais de 4,5h, o trombolítico é perigoso. João ficou com sequelas graves."}]}],
+   lesson:"A HAS é responsável por 70% dos AVCs no Brasil. Controlar a PA reduz o risco em 41%."},
+  {id:"infarto",icon:"💔",title:"Infarto",color:C.red,
+   intro:"Ana, 52 anos. Hipertensa sem controle há 10 anos. Sente dor intensa no peito irradiando para o braço.",
+   steps:[
+     {sit:"Ana sente dor no peito, suor frio e náusea. PA: 200/120 mmHg.",
+      choices:[
+        {t:"\"É estresse, vou respirar fundo\"",dmg:35,ok:false,fb:"❌ Ignorar infarto pode ser fatal. A dor isquêmica não passa sozinha."},
+        {t:"Pedir carona para o hospital",dmg:15,ok:false,fb:"⚠️ Melhor que esperar, mas o SAMU tem desfibrilador e começa o tratamento antes."},
+        {t:"Ligar 192 e mastigar AAS disponível",dmg:0,ok:true,fb:"✅ AAS inibe o coágulo. SAMU reduz o tempo até reperfusão. Ana sobreviveu!"}]},
+     {sit:"No hospital, a família precisa autorizar cateterismo de urgência.",
+      choices:[
+        {t:"Pedir segunda opinião antes",dmg:30,ok:false,fb:"❌ Cada minuto = músculo cardíaco morto. 'Tempo é músculo'."},
+        {t:"Autorizar imediatamente",dmg:0,ok:true,fb:"✅ Cateterismo em < 90 minutos salvou o coração de Ana."},
+        {t:"Aguardar médico de confiança chegar",dmg:40,ok:false,fb:"❌ A espera custou músculo cardíaco permanente."}]}],
+   lesson:"Hipertensos têm 3× mais risco de infarto. Controlar a PA reduz o risco em 25%."},
+  {id:"renal",icon:"🫘",title:"Insuf. Renal",color:C.orange,
+   intro:"Pedro, 38 anos. Hipertenso sem medicação regular por 15 anos. Creatinina: 4.2 mg/dL (normal: até 1.2).",
+   steps:[
+     {sit:"Pedro tem apenas 20% de função renal. Médico prescreveu medicação e dieta.",
+      choices:[
+        {t:"Tomar remédio só quando sentir mal",dmg:40,ok:false,fb:"❌ HAS destrói os rins silenciosamente. Sem medicação contínua, o dano acelera."},
+        {t:"Seguir medicação + dieta rigorosa",dmg:0,ok:true,fb:"✅ Controle rigoroso pode estabilizar a função renal e adiar a diálise."},
+        {t:"Beber mais água para 'lavar os rins'",dmg:20,ok:false,fb:"❌ Com insuficiência avançada, mais água sobrecarrega os rins doentes."}]},
+     {sit:"Médico sugere preparo de fístula (acesso preventivo para diálise). Pedro resiste.",
+      choices:[
+        {t:"Recusar — tenho certeza que não vou precisar",dmg:35,ok:false,fb:"❌ Sem fístula pronta, diálise de emergência é mais arriscada."},
+        {t:"Aceitar e manter tratamento rigoroso",dmg:0,ok:true,fb:"✅ Preparar acesso não é desistir. É estar pronto. Decisão sábia."},
+        {t:"Pesquisar remédios naturais online",dmg:30,ok:false,fb:"❌ Sem evidência e potencialmente nefrotóxicos. Situação piorou."}]}],
+   lesson:"HAS é a 2ª causa de insuficiência renal no Brasil. Controle precoce pode evitar a diálise."}
 ];
 
 function M5Intro({onStart}){
   return(
     <div style={{padding:"16px",display:"flex",flexDirection:"column",gap:20,animation:"fadeUp .4s ease"}}>
-      <div style={{textAlign:"center",background:`${C.orange}11`,border:`1px solid ${C.orange}33`,borderRadius:20,padding:"28px 20px",boxShadow:`0 0 50px ${C.orange}15`}}>
-        <div style={{fontSize:64,marginBottom:12,animation:"float 3s ease infinite"}}>⚠️</div>
-        <div style={{fontFamily:"Impact,sans-serif",fontSize:13,letterSpacing:4,color:C.orange,marginBottom:8}}>MÓDULO 5</div>
-        <div style={{fontFamily:"Impact,sans-serif",fontSize:30,color:C.white,lineHeight:1.1,marginBottom:12}}>CONSEQUÊNCIAS DA HIPERTENSÃO</div>
+      <div style={{textAlign:"center",background:`${C.red}11`,border:`1px solid ${C.red}33`,borderRadius:20,padding:"28px 20px",boxShadow:`0 0 50px ${C.red}15`}}>
+        <div style={{fontSize:64,marginBottom:12,animation:"float 3s ease infinite"}}>💀</div>
+        <div style={{fontFamily:"Impact,sans-serif",fontSize:13,letterSpacing:4,color:C.red,marginBottom:8}}>MÓDULO 5</div>
+        <div style={{fontFamily:"Impact,sans-serif",fontSize:30,color:C.white,lineHeight:1.1,marginBottom:12}}>CONSEQUÊNCIAS REAIS</div>
         <p style={{color:C.grayLt,fontSize:14,lineHeight:1.7}}>
-          Quando a pressão fica alta por muito tempo sem tratamento, o corpo paga um preço alto.<br/><br/>
-          Descubra o que acontece com cada órgão.
+          Três histórias reais. Suas decisões determinam o que acontece.<br/><br/>
+          Cada escolha errada acumula dano ao corpo. Você está pronto?
         </p>
       </div>
       <div style={{background:C.card,borderRadius:14,padding:16,border:`1px solid ${C.border}`}}>
         <div style={{color:C.amber,fontSize:12,fontWeight:800,letterSpacing:2,marginBottom:10}}>📋 COMO FUNCIONA</div>
-        {[["🃏","Vire cada carta para revelar uma consequência"],["📖","Leia e toque em 'Entendi!' para marcar"],["⭐","+10 pontos por cada carta confirmada"],["🏆","Confirme todas as 6 para completar o módulo"]].map(([ic,tx])=>(
+        {[["🎭","Você toma decisões em situações de emergência"],["💀","Escolhas erradas acumulam '% de dano'"],["✅","Escolhas certas salvam vidas"],["📊","Relatório final mostra o impacto das suas decisões"]].map(([ic,tx])=>(
           <div key={tx} style={{display:"flex",alignItems:"flex-start",gap:10,marginBottom:8}}>
             <span style={{fontSize:18,flexShrink:0}}>{ic}</span>
             <span style={{color:C.grayLt,fontSize:13,lineHeight:1.5}}>{tx}</span>
           </div>
         ))}
       </div>
-      <Btn onClick={onStart} color={C.orange} size="lg" style={{width:"100%"}}>⚠️ VER AS CONSEQUÊNCIAS</Btn>
+      <Btn onClick={onStart} color={C.red} size="lg" style={{width:"100%"}}>💀 ENTRAR NAS HISTÓRIAS</Btn>
     </div>
   );
 }
 
 function M5Game({onFinish}){
-  const [confirmed,setConfirmed]=useState(new Set());
-  const [flipped,setFlipped]=useState(new Set());
-  const score=confirmed.size*10;
-  const allDone=confirmed.size===M5_CARDS.length;
+  const [scenIdx,setScenIdx]=useState(0);
+  const [stepIdx,setStepIdx]=useState(0);
+  const [totalDmg,setTotalDmg]=useState(0);
+  const [sel,setSel]=useState(null);
+  const [showFb,setShowFb]=useState(false);
+  const [phase,setPhase]=useState("intro");
+  const sc=M5_SCENARIOS[scenIdx];
+  const step=sc?.steps[stepIdx];
 
-  const flip=(id)=>{setFlipped(p=>{const n=new Set(p);n.add(id);return n;});};
-  const confirm=(id)=>{setConfirmed(p=>{const n=new Set(p);n.add(id);return n;});};
+  const choose=(ci)=>{
+    if(showFb)return;
+    setSel(ci);setShowFb(true);
+    setTotalDmg(d=>d+sc.steps[stepIdx].choices[ci].dmg);
+  };
+  const advance=()=>{
+    if(stepIdx<sc.steps.length-1){setStepIdx(i=>i+1);setSel(null);setShowFb(false);}
+    else setPhase("lesson");
+  };
+  const nextScen=()=>{
+    if(scenIdx<M5_SCENARIOS.length-1){setScenIdx(i=>i+1);setStepIdx(0);setSel(null);setShowFb(false);setPhase("intro");}
+    else onFinish(Math.max(0,60-totalDmg),totalDmg);
+  };
 
   return(
     <div style={{padding:"16px",display:"flex",flexDirection:"column",gap:14,animation:"fadeUp .4s ease"}}>
-      <div style={{textAlign:"center"}}>
-        <div style={{fontFamily:"Impact,sans-serif",fontSize:20,color:C.orange,letterSpacing:2}}>⚠️ CONSEQUÊNCIAS</div>
-        <div style={{color:C.gray,fontSize:13,marginTop:4}}>{confirmed.size} de {M5_CARDS.length} cards confirmados · {score} pts</div>
+      <div style={{display:"flex",alignItems:"center",gap:10}}>
+        <Tag label={`Caso ${scenIdx+1}/${M5_SCENARIOS.length}`} color={sc.color}/>
+        <div style={{marginLeft:"auto",background:`${C.red}22`,border:`1px solid ${C.red}44`,borderRadius:8,padding:"4px 10px"}}>
+          <span style={{color:C.red,fontWeight:800,fontSize:13}}>💀 {totalDmg}% dano</span>
+        </div>
       </div>
-      <ProgressBar value={confirmed.size} max={M5_CARDS.length} color={C.orange}/>
-      <div style={{display:"flex",flexDirection:"column",gap:12}}>
-        {M5_CARDS.map(card=>{
-          const isFlipped=flipped.has(card.id);
-          const isDone=confirmed.has(card.id);
-          return(
-            <div key={card.id} style={{borderRadius:16,overflow:"hidden",border:`2px solid ${isDone?card.color+"55":isFlipped?C.border:C.borderHi}`,background:isDone?`${card.color}11`:C.card,boxShadow:isDone?`0 0 16px ${card.color}22`:"none",transition:"all .3s"}}>
-              {!isFlipped?(
-                <button onClick={()=>flip(card.id)} style={{width:"100%",padding:"20px 16px",display:"flex",alignItems:"center",gap:14,background:"transparent",border:"none",cursor:"pointer"}}>
-                  <span style={{fontSize:40}}>{card.organ}</span>
-                  <div style={{flex:1,textAlign:"left"}}>
-                    <div style={{fontWeight:800,fontSize:15,color:C.white}}>{card.title}</div>
-                    <div style={{color:C.gray,fontSize:12,marginTop:3}}>Toque para revelar ›</div>
-                  </div>
-                  <span style={{fontSize:24,color:C.borderHi}}>🃏</span>
-                </button>
-              ):(
-                <div style={{padding:"18px 16px",display:"flex",flexDirection:"column",gap:10}}>
-                  <div style={{display:"flex",alignItems:"center",gap:12}}>
-                    <span style={{fontSize:36}}>{card.organ}</span>
-                    <div style={{fontFamily:"Impact,sans-serif",fontSize:16,color:card.color,letterSpacing:1}}>{card.title}</div>
-                  </div>
-                  <p style={{color:C.white,fontSize:14,lineHeight:1.6,margin:0}}>{card.desc}</p>
-                  <div style={{background:`${card.color}15`,border:`1px solid ${card.color}33`,borderRadius:10,padding:"10px 12px"}}>
-                    <div style={{color:card.color,fontWeight:800,fontSize:12,marginBottom:4}}>📊 DADO IMPORTANTE</div>
-                    <div style={{color:C.grayLt,fontSize:13}}>{card.stat}</div>
-                  </div>
-                  <div style={{background:C.surface,borderLeft:`3px solid ${C.teal}`,borderRadius:"0 8px 8px 0",padding:"8px 12px"}}>
-                    <div style={{color:C.grayLt,fontSize:12}}>💡 {card.tip}</div>
-                  </div>
-                  {!isDone?(
-                    <Btn onClick={()=>confirm(card.id)} color={card.color} style={{width:"100%",color:"#000"}}>✅ ENTENDI!</Btn>
-                  ):(
-                    <div style={{textAlign:"center",color:card.color,fontWeight:800,fontSize:13}}>✓ Confirmado +10 pts</div>
-                  )}
-                </div>
-              )}
+      <ProgressBar value={scenIdx*2+stepIdx} max={M5_SCENARIOS.length*2} color={sc.color}/>
+
+      {phase==="intro"&&(
+        <div style={{animation:"fadeUp .4s ease"}}>
+          <div style={{background:`${sc.color}11`,border:`2px solid ${sc.color}33`,borderRadius:16,padding:"20px 16px",marginBottom:14}}>
+            <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:12}}>
+              <span style={{fontSize:40}}>{sc.icon}</span>
+              <div style={{fontFamily:"Impact,sans-serif",fontSize:20,color:sc.color}}>{sc.title}</div>
             </div>
-          );
-        })}
-      </div>
-      {allDone&&(
-        <Btn onClick={()=>onFinish(score)} color={C.teal} size="lg" style={{width:"100%",color:"#000",animation:"popIn .4s ease"}}>
-          🏥 MÓDULO 6 — COMO AJUDAR →
-        </Btn>
+            <p style={{color:C.white,fontSize:14,lineHeight:1.7,margin:0}}>{sc.intro}</p>
+          </div>
+          <Btn onClick={()=>setPhase("playing")} color={sc.color} size="lg" style={{width:"100%"}}>🎭 ENTRAR NO CASO</Btn>
+        </div>
+      )}
+
+      {phase==="playing"&&step&&(
+        <div style={{animation:"slideIn .35s ease"}}>
+          <div style={{background:C.card,border:`1px solid ${sc.color}44`,borderRadius:16,padding:"18px 16px",marginBottom:14}}>
+            <div style={{color:C.gray,fontSize:11,fontWeight:700,letterSpacing:2,marginBottom:8}}>SITUAÇÃO</div>
+            <p style={{color:C.white,fontSize:15,fontWeight:600,lineHeight:1.5,margin:0}}>{step.sit}</p>
+          </div>
+          <div style={{display:"flex",flexDirection:"column",gap:9}}>
+            {step.choices.map((ch,i)=>{
+              let bg=C.surface,bdr=`2px solid ${C.border}`,col=C.grayLt;
+              if(showFb){
+                if(i===sel&&ch.ok){bg=`${C.green}22`;bdr=`2px solid ${C.green}`;col=C.white;}
+                else if(i===sel&&!ch.ok){bg=`${C.red}22`;bdr=`2px solid ${C.red}`;col=C.white;}
+                else if(ch.ok){bg=`${C.green}11`;bdr=`2px solid ${C.green}55`;}
+                else{bdr=`2px solid ${C.border}44`;}
+              }else if(sel===i){bg=`${sc.color}22`;bdr=`2px solid ${sc.color}`;col=C.white;}
+              return(
+                <button key={i} onClick={()=>choose(i)} style={{display:"flex",alignItems:"flex-start",gap:12,padding:"13px 15px",background:bg,border:bdr,borderRadius:13,textAlign:"left",width:"100%",cursor:showFb?"default":"pointer"}}>
+                  <div style={{width:28,height:28,borderRadius:8,flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center",fontWeight:900,fontSize:12,background:showFb&&i===sel&&ch.ok?C.green:showFb&&i===sel&&!ch.ok?C.red:`${sc.color}22`,border:`2px solid ${showFb&&i===sel&&ch.ok?C.green:showFb&&i===sel&&!ch.ok?C.red:sc.color}`,color:showFb&&i===sel?"#000":sc.color}}>
+                    {showFb&&i===sel?(ch.ok?"✓":"✗"):String.fromCharCode(65+i)}
+                  </div>
+                  <span style={{color:col,fontWeight:sel===i||showFb?700:500,fontSize:14,lineHeight:1.4}}>{ch.t}</span>
+                </button>
+              );
+            })}
+          </div>
+          {showFb&&(
+            <div style={{animation:"fadeUp .3s ease",marginTop:12}}>
+              <div style={{background:step.choices[sel].ok?`${C.green}15`:`${C.red}15`,border:`1px solid ${step.choices[sel].ok?C.green:C.red}44`,borderRadius:12,padding:"12px 14px",marginBottom:10}}>
+                <p style={{color:C.grayLt,fontSize:13,lineHeight:1.6,margin:0}}>{step.choices[sel].fb}</p>
+                {step.choices[sel].dmg>0&&<div style={{color:C.red,fontWeight:800,fontSize:12,marginTop:6}}>💀 +{step.choices[sel].dmg}% dano acumulado</div>}
+              </div>
+              <Btn onClick={advance} color={sc.color} size="lg" style={{width:"100%"}}>
+                {stepIdx<sc.steps.length-1?"PRÓXIMA SITUAÇÃO →":"VER LIÇÃO →"}
+              </Btn>
+            </div>
+          )}
+        </div>
+      )}
+
+      {phase==="lesson"&&(
+        <div style={{animation:"fadeUp .4s ease"}}>
+          <div style={{background:`${sc.color}11`,border:`2px solid ${sc.color}33`,borderRadius:16,padding:"20px 16px",marginBottom:14}}>
+            <div style={{fontSize:40,marginBottom:8}}>{sc.icon}</div>
+            <div style={{fontFamily:"Impact,sans-serif",fontSize:16,color:sc.color,marginBottom:10}}>LIÇÃO DO CASO</div>
+            <p style={{color:C.grayLt,fontSize:14,lineHeight:1.7,margin:0}}>{sc.lesson}</p>
+          </div>
+          <Btn onClick={nextScen} color={scenIdx<M5_SCENARIOS.length-1?C.teal:C.green} size="lg" style={{width:"100%",color:"#000"}}>
+            {scenIdx<M5_SCENARIOS.length-1?`PRÓXIMO: ${M5_SCENARIOS[scenIdx+1].title} →`:"📊 VER RELATÓRIO DE DANO →"}
+          </Btn>
+        </div>
       )}
     </div>
   );
 }
 
-function M5Result({score,totalScore,onNext}){
+function M5Result({score,totalDamage,totalScore,onNext}){
   const [phase,setPhase]=useState(0);
   useEffect(()=>{const t=setTimeout(()=>setPhase(1),600);return()=>clearTimeout(t);},[]);
+  const dmgColor=totalDamage===0?C.green:totalDamage<=40?C.yellow:totalDamage<=80?C.orange:C.red;
+  const dmgLabel=totalDamage===0?"ZERO DANO — PERFEITO!":totalDamage<=40?"DANO LEVE":totalDamage<=80?"DANO MODERADO":"DANO GRAVE";
   return(
     <div style={{padding:"16px",display:"flex",flexDirection:"column",gap:18,animation:"fadeUp .4s ease"}}>
-      <div style={{textAlign:"center",background:`${C.orange}11`,border:`1px solid ${C.orange}33`,borderRadius:20,padding:"28px 20px"}}>
-        <div style={{fontSize:56,marginBottom:8}}>⚠️</div>
-        <div style={{fontFamily:"Impact,sans-serif",fontSize:13,letterSpacing:4,color:C.orange,marginBottom:6}}>MÓDULO 5 CONCLUÍDO</div>
-        <div style={{fontFamily:"Impact,sans-serif",fontSize:28,color:C.white,marginBottom:8}}>VOCÊ CONHECE OS PERIGOS!</div>
-        <p style={{color:C.grayLt,fontSize:13,lineHeight:1.6}}>Agora que você sabe o que a hipertensão pode causar, vamos aprender como ajudar sua família.</p>
+      <div style={{textAlign:"center",background:`${dmgColor}11`,border:`2px solid ${dmgColor}33`,borderRadius:20,padding:"28px 20px"}}>
+        <div style={{fontSize:56,marginBottom:8}}>💀</div>
+        <div style={{fontFamily:"Impact,sans-serif",fontSize:13,letterSpacing:4,color:dmgColor,marginBottom:6}}>RELATÓRIO DE DANO</div>
+        <div style={{fontFamily:"Impact,sans-serif",fontSize:48,color:dmgColor,lineHeight:1,marginBottom:4}}>{totalDamage}%</div>
+        <div style={{fontFamily:"Impact,sans-serif",fontSize:16,color:dmgColor,marginBottom:12}}>{dmgLabel}</div>
+        <p style={{color:C.grayLt,fontSize:13,lineHeight:1.6}}>
+          {totalDamage===0?"Suas decisões foram perfeitas. Nenhuma vida foi comprometida.":
+           totalDamage<=40?"Algumas escolhas atrasaram o atendimento, mas o impacto foi controlável.":
+           totalDamage<=80?"Decisões erradas causaram dano significativo. Na vida real, isso muda o prognóstico.":
+           "Acúmulo grave de decisões erradas. Cada minuto e cada escolha têm consequências reais."}
+        </p>
       </div>
       {phase>=1&&(
         <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12,animation:"popIn .4s ease"}}>
           <div style={{background:C.card,border:`1px solid ${C.yellow}33`,borderRadius:16,padding:"18px 12px",textAlign:"center"}}>
-            <div style={{color:C.gray,fontSize:10,fontWeight:700,letterSpacing:2,marginBottom:6}}>PONTUAÇÃO TOTAL</div>
-            <div style={{fontFamily:"Impact,sans-serif",fontSize:40,color:C.yellow,lineHeight:1}}><CountUp target={totalScore}/></div>
-            <div style={{color:C.gray,fontSize:12}}>5 módulos</div>
+            <div style={{color:C.gray,fontSize:10,fontWeight:700,letterSpacing:2,marginBottom:6}}>PONTOS M5</div>
+            <div style={{fontFamily:"Impact,sans-serif",fontSize:40,color:C.yellow,lineHeight:1}}><CountUp target={score}/></div>
           </div>
-          <div style={{background:C.card,border:`1px solid ${C.orange}33`,borderRadius:16,padding:"18px 12px",textAlign:"center"}}>
-            <div style={{color:C.gray,fontSize:10,fontWeight:700,letterSpacing:2,marginBottom:6}}>MÓDULO 5</div>
-            <div style={{fontFamily:"Impact,sans-serif",fontSize:40,color:C.orange,lineHeight:1}}><CountUp target={score}/></div>
-            <div style={{color:C.gray,fontSize:12}}>pts</div>
+          <div style={{background:C.card,border:`1px solid ${dmgColor}33`,borderRadius:16,padding:"18px 12px",textAlign:"center"}}>
+            <div style={{color:C.gray,fontSize:10,fontWeight:700,letterSpacing:2,marginBottom:6}}>DANO ACUMULADO</div>
+            <div style={{fontFamily:"Impact,sans-serif",fontSize:40,color:dmgColor,lineHeight:1}}>{totalDamage}%</div>
           </div>
         </div>
       )}
-      <Btn onClick={onNext} color={C.teal} size="lg" style={{width:"100%",color:"#000"}}>🏥 MÓDULO 6 — COMO AJUDAR →</Btn>
+      <Btn onClick={onNext} color={C.teal} size="lg" style={{width:"100%",color:"#000"}}>🌍 MÓDULO 6 — AGIR NA FAMÍLIA →</Btn>
     </div>
   );
 }
@@ -1614,9 +1693,13 @@ export default function PressaoQuest(){
   const [showCompendium,setShowCompendium]=useState(false);
   const [m4Score,setM4Score]=useState(0);
   const [m4Perfect,setM4Perfect]=useState(false);
+  const [m5Score,setM5Score]=useState(0);
+  const [m6Score,setM6Score]=useState(0);
+  const [quizScore,setQuizScore]=useState(0);
+  const [quizAnswers,setQuizAnswers]=useState([]);
 
-  const totalScore=m1Score+calcExplorerScore(members.filter(m=>m.added),extraMembers.length)+m3Responses.filter(r=>r?.hit).reduce((s,r)=>s+(r?.total||0),0)+m4Score;
-  const currentModule=["home","name"].includes(screen)?"1":["m2sel","m2detail","m2tree"].includes(screen)?"2":["m4intro","m4game","m4result"].includes(screen)?"4":"3";
+  const totalScore=m1Score+calcExplorerScore(members.filter(m=>m.added),extraMembers.length)+m3Responses.filter(r=>r?.hit).reduce((s,r)=>s+(r?.total||0),0)+m4Score+m5Score+m6Score+quizScore;
+  const currentModule=["home","name"].includes(screen)?"1":["m2sel","m2detail","m2tree"].includes(screen)?"2":["m4intro","m4game","m4result"].includes(screen)?"4":["m5intro","m5game","m5result"].includes(screen)?"5":["m6intro","m6game"].includes(screen)?"6":["quizfinalintro","quizfinal","victory"].includes(screen)?"Quiz":"3";
 
   // M1
   const finishM1=(ans)=>{
@@ -1651,12 +1734,15 @@ export default function PressaoQuest(){
   };
 
   const finishM4=(sc,perf)=>{setM4Score(sc);setM4Perfect(perf);setScreen("m4result");};
+  const finishM5=(sc)=>{setM5Score(sc);setScreen("m5result");};
+  const finishM6=(sc)=>{setM6Score(sc);setScreen("quizfinalintro");};
+  const finishQuiz=(sc,ans)=>{setQuizScore(sc);setQuizAnswers(ans);setScreen("victory");};
 
   const restart=()=>{
     setScreen("home");setPlayerName("Jogador");setM1Answers([]);setM1Score(0);setM1Risk(0);
     setMembers(initMembers());setExtraMembers([]);setDetailQueue([]);setDetailIdx(0);setM2InheritedRisk(0);
     setM3Responses([]);setM3ChalIdx(0);setM3UnlockedAllies([]);setM3Combo(0);setShowCompendium(false);
-    setM4Score(0);setM4Perfect(false);
+    setM4Score(0);setM4Perfect(false);setM5Score(0);setM6Score(0);setQuizScore(0);setQuizAnswers([]);
   };
 
   const currentMemberDef=FAM_DEFS.find(f=>f.id===detailQueue[detailIdx]);
@@ -1704,7 +1790,15 @@ export default function PressaoQuest(){
         )}
         {screen==="m4intro"&&<M4Intro onStart={()=>setScreen("m4game")}/>}
         {screen==="m4game"&&<M4Game onFinish={finishM4}/>}
-        {screen==="m4result"&&<M4Result score={m4Score} perfect={m4Perfect} totalScore={totalScore} playerName={playerName} onRestart={restart}/>}
+        {screen==="m4result"&&<M4Result score={m4Score} perfect={m4Perfect} totalScore={totalScore} playerName={playerName} onNext={()=>setScreen("m5intro")} onRestart={restart}/>}
+        {screen==="m5intro"&&<M5Intro onStart={()=>setScreen("m5game")}/>}
+        {screen==="m5game"&&<M5Game onFinish={finishM5}/>}
+        {screen==="m5result"&&<M5Result score={m5Score} totalScore={totalScore} onNext={()=>setScreen("m6intro")}/>}
+        {screen==="m6intro"&&<M6Intro onStart={()=>setScreen("m6game")}/>}
+        {screen==="m6game"&&<M6Game onFinish={finishM6}/>}
+        {screen==="quizfinalintro"&&<QuizFinalIntro onStart={()=>setScreen("quizfinal")}/>}
+        {screen==="quizfinal"&&<QuizFinal onFinish={finishQuiz}/>}
+        {screen==="victory"&&<VictoryScreen totalScore={totalScore} quizScore={quizScore} quizAnswers={quizAnswers} playerName={playerName} onRestart={restart}/>}
       </div>
     </div>
   );
