@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import * as THREE from 'three';
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // DESIGN SYSTEM
@@ -23,6 +24,8 @@ const GLOBAL_CSS = `
   @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
   @keyframes burst{0%{transform:scale(0);opacity:1}100%{transform:scale(3);opacity:0}}
   @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+  @keyframes ripple{from{transform:scale(0);opacity:1}to{transform:scale(1);opacity:0}}
+  @keyframes screenEnter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
   button{transition:all .18s cubic-bezier(.4,0,.2,1);cursor:pointer}
   button:active{transform:scale(.97)!important}
   input,textarea{transition:border-color .2s}
@@ -288,7 +291,18 @@ function checkAllies(text) {
 function Btn({children,onClick,color=C.teal,outline,disabled,style={},size="md"}){
   const p=size==="sm"?"6px 12px":size==="lg"?"16px 24px":"10px 18px";
   const f=size==="sm"?12:size==="lg"?17:14;
-  return <button onClick={onClick} disabled={disabled} style={{padding:p,fontSize:f,fontWeight:800,letterSpacing:.5,background:outline?"transparent":color,color:outline?color:"#000",border:`2px solid ${color}`,borderRadius:11,opacity:disabled?.45:1,boxShadow:!outline?`0 0 16px ${color}44`:"none",...style}}
+  const handleClick=(e)=>{
+    if(disabled)return;
+    const btn=e.currentTarget;
+    const ripple=document.createElement("span");
+    const rect=btn.getBoundingClientRect();
+    const sz=Math.max(rect.width,rect.height)*2;
+    ripple.style.cssText=`position:absolute;width:${sz}px;height:${sz}px;border-radius:50%;background:${outline?color+"55":"#ffffff44"};left:${e.clientX-rect.left-sz/2}px;top:${e.clientY-rect.top-sz/2}px;animation:ripple .55s ease forwards;pointer-events:none;z-index:0`;
+    btn.appendChild(ripple);
+    setTimeout(()=>ripple.remove(),560);
+    onClick&&onClick(e);
+  };
+  return <button onClick={handleClick} disabled={disabled} style={{padding:p,fontSize:f,fontWeight:800,letterSpacing:.5,background:outline?"transparent":color,color:outline?color:"#000",border:`2px solid ${color}`,borderRadius:11,opacity:disabled?.45:1,boxShadow:!outline?`0 0 16px ${color}44`:"none",position:"relative",overflow:"hidden",...style}}
     onMouseEnter={e=>{if(!disabled){e.currentTarget.style.transform="scale(1.04)";e.currentTarget.style.boxShadow=`0 0 28px ${color}77`;}}}
     onMouseLeave={e=>{e.currentTarget.style.transform="scale(1)";e.currentTarget.style.boxShadow=!outline?`0 0 16px ${color}44`:"none";}}
   >{children}</button>;
@@ -298,7 +312,11 @@ function Tag({label,color}){return <span style={{background:`${color}22`,color,b
 
 function RiskBadge({color,label}){return <div style={{background:`${color}22`,border:`2px solid ${color}`,borderRadius:8,padding:"3px 10px",color,fontSize:12,fontWeight:900,boxShadow:`0 0 10px ${color}44`,whiteSpace:"nowrap"}}>{label}</div>;}
 
-function ProgressBar({value,max=100,color,h=6}){return <div style={{width:"100%",height:h,background:C.border,borderRadius:99,overflow:"hidden"}}><div style={{width:`${Math.min(100,(value/max)*100)}%`,height:"100%",background:color,borderRadius:99,transition:"width .6s ease",boxShadow:`0 0 8px ${color}88`}}/></div>;}
+function ProgressBar({value,max=100,color,h=6}){
+  return <div style={{width:"100%",height:h,background:C.border,borderRadius:99,overflow:"hidden"}}>
+    <div style={{width:`${Math.min(100,(value/max)*100)}%`,height:"100%",background:`linear-gradient(90deg,${color}bb,${color},${color}bb)`,backgroundSize:"200% 100%",borderRadius:99,transition:"width .7s cubic-bezier(.4,0,.2,1)",boxShadow:`0 0 10px ${color}99`,animation:"shimmer 1.8s linear infinite"}}/>
+  </div>;
+}
 
 function CountUp({target,suffix="",duration=1200}){
   const [v,setV]=useState(0);
@@ -324,6 +342,118 @@ function TopBar({module,score,onBack}){
 function XPPopup({points,x,y,onDone}){
   useEffect(()=>{const t=setTimeout(onDone,1000);return()=>clearTimeout(t);},[]);
   return <div style={{position:"fixed",left:x,top:y,pointerEvents:"none",zIndex:999,fontFamily:"Impact,sans-serif",fontSize:26,color:C.yellow,fontWeight:900,animation:"fadeUp .8s ease forwards",filter:`drop-shadow(0 0 8px ${C.yellow})`}}>+{points} XP!</div>;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// THREE.JS BACKGROUND
+// ═══════════════════════════════════════════════════════════════════════════════
+function ThreeBackground({ moduleColor }) {
+  const canvasRef = useRef(null);
+  const stateRef = useRef(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.z = 10;
+
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+    const COUNT = 420;
+    const positions = new Float32Array(COUNT * 3);
+    const colors = new Float32Array(COUNT * 3);
+    const velY = new Float32Array(COUNT);
+    const phases = new Float32Array(COUNT);
+    const brightnesses = new Float32Array(COUNT);
+
+    const initCol = new THREE.Color(moduleColor || '#e51b3f');
+    const currentCol = initCol.clone();
+
+    for (let i = 0; i < COUNT; i++) {
+      positions[i * 3]     = (Math.random() - 0.5) * 22;
+      positions[i * 3 + 1] = (Math.random() - 0.5) * 22;
+      positions[i * 3 + 2] = -1 + Math.random() * -9;
+      velY[i]       = 0.008 + Math.random() * 0.022;
+      phases[i]     = Math.random() * Math.PI * 2;
+      brightnesses[i] = 0.12 + Math.random() * 0.88;
+      colors[i * 3]     = initCol.r * brightnesses[i];
+      colors[i * 3 + 1] = initCol.g * brightnesses[i];
+      colors[i * 3 + 2] = initCol.b * brightnesses[i];
+    }
+
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    geo.setAttribute('color',    new THREE.BufferAttribute(colors, 3));
+
+    const mat = new THREE.PointsMaterial({ size: 0.18, vertexColors: true, transparent: true, opacity: 0.75, sizeAttenuation: true });
+    const pts = new THREE.Points(geo, mat);
+    scene.add(pts);
+
+    stateRef.current = { scene, camera, renderer, geo, mat, positions, colors, velY, phases, brightnesses, COUNT, currentCol };
+
+    let rafId, tick = 0;
+    const animate = () => {
+      rafId = requestAnimationFrame(animate);
+      tick++;
+      const pos = geo.attributes.position.array;
+      for (let i = 0; i < COUNT; i++) {
+        pos[i * 3 + 1] += velY[i];
+        pos[i * 3]     += Math.sin(tick * 0.012 + phases[i]) * 0.003;
+        if (pos[i * 3 + 1] > 12) {
+          pos[i * 3 + 1] = -12;
+          pos[i * 3]     = (Math.random() - 0.5) * 22;
+        }
+      }
+      geo.attributes.position.needsUpdate = true;
+      renderer.render(scene, camera);
+    };
+    animate();
+
+    const onResize = () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    };
+    window.addEventListener('resize', onResize);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', onResize);
+      geo.dispose();
+      mat.dispose();
+      renderer.dispose();
+    };
+  }, []);
+
+  useEffect(() => {
+    const s = stateRef.current;
+    if (!s) return;
+    const target = new THREE.Color(moduleColor || '#e51b3f');
+    const { currentCol, colors, brightnesses, COUNT, geo } = s;
+    let rafId2, frame = 0;
+    const lerp = () => {
+      currentCol.r += (target.r - currentCol.r) * 0.045;
+      currentCol.g += (target.g - currentCol.g) * 0.045;
+      currentCol.b += (target.b - currentCol.b) * 0.045;
+      for (let i = 0; i < COUNT; i++) {
+        colors[i * 3]     = currentCol.r * brightnesses[i];
+        colors[i * 3 + 1] = currentCol.g * brightnesses[i];
+        colors[i * 3 + 2] = currentCol.b * brightnesses[i];
+      }
+      geo.attributes.color.needsUpdate = true;
+      if (++frame < 90) rafId2 = requestAnimationFrame(lerp);
+    };
+    rafId2 = requestAnimationFrame(lerp);
+    return () => cancelAnimationFrame(rafId2);
+  }, [moduleColor]);
+
+  return (
+    <canvas ref={canvasRef} style={{ position: 'fixed', top: 0, left: 0, width: '100%', height: '100%', zIndex: 0, pointerEvents: 'none' }} />
+  );
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -1748,16 +1878,17 @@ export default function PressaoQuest(){
   const currentMemberDef=FAM_DEFS.find(f=>f.id===detailQueue[detailIdx]);
   const currentMember=members.find(m=>m.id===detailQueue[detailIdx]);
 
+  const moduleColorMap={"1":C.red,"2":C.amber,"3":C.green,"4":C.red,"5":C.orange,"6":C.teal,"Quiz":C.purple};
+  const moduleColor=moduleColorMap[currentModule]||C.red;
+
   return(
     <div style={{minHeight:"100vh",background:C.bg,color:C.white,fontFamily:"'Segoe UI',system-ui,sans-serif",position:"relative"}}>
       <style>{GLOBAL_CSS}</style>
-      {/* Ambient glows */}
-      <div style={{position:"fixed",top:-200,right:-200,width:500,height:500,background:"radial-gradient(circle,#e51b3f0a,transparent 70%)",pointerEvents:"none"}}/>
-      <div style={{position:"fixed",bottom:-150,left:-100,width:400,height:400,background:"radial-gradient(circle,#00c9ff06,transparent 70%)",pointerEvents:"none"}}/>
+      <ThreeBackground moduleColor={moduleColor}/>
 
       {screen!=="home"&&<TopBar module={currentModule} score={totalScore} onBack={screen==="m3intro"||screen==="m2sel"||screen==="m1quiz"?undefined:undefined}/>}
 
-      <div style={{maxWidth:440,margin:"0 auto"}}>
+      <div key={screen} style={{maxWidth:440,margin:"0 auto",position:"relative",zIndex:1,animation:"screenEnter .32s cubic-bezier(.4,0,.2,1)"}}>
         {screen==="home"&&<M1Home onStart={()=>setScreen("name")} playerName={playerName}/>}
         {screen==="name"&&<M1Name onConfirm={n=>{setPlayerName(n);setScreen("m1quiz");}}/>}
         {screen==="m1quiz"&&<M1Quiz questions={QUIZ_QUESTIONS} onFinish={finishM1}/>}
