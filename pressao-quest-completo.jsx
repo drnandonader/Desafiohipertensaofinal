@@ -26,6 +26,12 @@ const GLOBAL_CSS = `
   @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
   @keyframes ripple{from{transform:scale(0);opacity:1}to{transform:scale(1);opacity:0}}
   @keyframes screenEnter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes trophyIn{0%{transform:scale(0) rotate(-15deg);opacity:0}55%{transform:scale(1.25) rotate(6deg);opacity:1}75%{transform:scale(0.93) rotate(-3deg)}100%{transform:scale(1) rotate(0)}}
+  @keyframes trophyGlow{0%,100%{filter:drop-shadow(0 0 12px #ffd166) drop-shadow(0 0 30px #ffd16660)}50%{filter:drop-shadow(0 0 24px #ffd166) drop-shadow(0 0 60px #ffd16699)}}
+  @keyframes confettiFall{0%{transform:translateY(-30px) rotate(0deg) scale(1);opacity:1}85%{opacity:.8}100%{transform:translateY(110vh) rotate(800deg) scale(.5);opacity:0}}
+  @keyframes starPop{0%{transform:scale(0) rotate(0deg);opacity:0}60%{transform:scale(1.3) rotate(180deg);opacity:1}100%{transform:scale(1) rotate(360deg);opacity:1}}
+  @keyframes celebPulse{0%,100%{opacity:.6;transform:scale(1)}50%{opacity:1;transform:scale(1.04)}}
+  @keyframes textReveal{from{opacity:0;transform:translateY(20px) scale(.9)}to{opacity:1;transform:translateY(0) scale(1)}}
   button{transition:all .18s cubic-bezier(.4,0,.2,1);cursor:pointer}
   button:active{transform:scale(.97)!important}
   input,textarea{transition:border-color .2s}
@@ -36,28 +42,83 @@ const GLOBAL_CSS = `
 // ═══════════════════════════════════════════════════════════════════════════════
 // MÓDULO 1 — QUIZ DE RISCO PESSOAL
 // ═══════════════════════════════════════════════════════════════════════════════
-const QUIZ_QUESTIONS = [
+// Banco completo — 25 perguntas. A cada jogo, 10 são sorteadas.
+const QUIZ_QUESTIONS_BANK = [
+  // ── Alimentação ──────────────────────────────────────────────────────────
   {id:1,cat:"🍔 Alimentação",q:"Com que frequência você come ultraprocessados?",sub:"(salgadinhos, fast food, macarrão instantâneo)",
    opts:[{t:"Raramente ou nunca",pts:0,risk:0},{t:"1–2x por semana",pts:10,risk:5},{t:"Quase todo dia",pts:20,risk:15},{t:"Todo dia, várias vezes",pts:30,risk:25}]},
+  {id:11,cat:"🍔 Alimentação",q:"Você costuma pular o café da manhã antes da escola?",sub:"Pular refeições leva a escolhas piores depois",
+   opts:[{t:"Nunca, como todo dia",pts:0,risk:0},{t:"Às vezes pulo",pts:8,risk:4},{t:"Frequentemente pulo",pts:16,risk:10},{t:"Quase nunca como de manhã",pts:24,risk:16}]},
+  {id:12,cat:"🍔 Alimentação",q:"Na cantina da escola, o que você costuma pedir?",sub:"Escolhas no intervalo impactam sua saúde",
+   opts:[{t:"Frutas ou sanduíche natural",pts:0,risk:0},{t:"Misto quente ou lanche simples",pts:8,risk:4},{t:"Salgado frito ou coxinha",pts:18,risk:12},{t:"Chips, chocolate ou biscoito recheado",pts:26,risk:18}]},
+  // ── Sal ──────────────────────────────────────────────────────────────────
   {id:2,cat:"🧂 Sal",q:"Como você usa o sal nas refeições?",sub:"Incluindo sal de mesa e temperos prontos",
    opts:[{t:"Nunca adiciono sal extra",pts:0,risk:0},{t:"Às vezes coloco um pouco",pts:8,risk:5},{t:"Sempre coloco antes de provar",pts:20,risk:12},{t:"Adoro comida bem salgada",pts:30,risk:20}]},
+  {id:13,cat:"🧂 Sal",q:"Com que frequência você come Miojo ou macarrão instantâneo?",sub:"1 pacote tem 75% do sal diário recomendado",
+   opts:[{t:"Raramente ou nunca",pts:0,risk:0},{t:"1–2x por mês",pts:8,risk:5},{t:"1–2x por semana",pts:20,risk:14},{t:"Vários dias da semana",pts:30,risk:22}]},
+  {id:14,cat:"🧂 Sal",q:"Você come salgadinhos de pacote com frequência?",sub:"Chips, Doritos e similares têm sódio oculto",
+   opts:[{t:"Quase nunca",pts:0,risk:0},{t:"Só no final de semana",pts:8,risk:5},{t:"Várias vezes por semana",pts:18,risk:13},{t:"Todo dia",pts:28,risk:20}]},
+  // ── Exercício ─────────────────────────────────────────────────────────────
   {id:3,cat:"🏃 Exercício",q:"Quantos dias por semana você faz atividade física?",sub:"(caminhada rápida, esporte, academia, dança...)",
    opts:[{t:"5 dias ou mais",pts:0,risk:0},{t:"3–4 dias",pts:5,risk:3},{t:"1–2 dias",pts:15,risk:10},{t:"Não faço atividade física",pts:25,risk:20}]},
+  {id:15,cat:"🏃 Exercício",q:"Você participa ativamente das aulas de Educação Física?",sub:"EF na escola conta como atividade física!",
+   opts:[{t:"Sim, jogo e me esforço sempre",pts:0,risk:0},{t:"Às vezes participo",pts:8,risk:5},{t:"Fico parado na maioria das aulas",pts:18,risk:12},{t:"Sempre fico de fora ou no celular",pts:26,risk:18}]},
+  // ── Sono ──────────────────────────────────────────────────────────────────
   {id:4,cat:"😴 Sono",q:"Quantas horas você dorme por noite?",sub:"Adolescentes precisam de 8–10h",
    opts:[{t:"8–10 horas",pts:0,risk:0},{t:"7–8 horas",pts:5,risk:3},{t:"5–7 horas",pts:15,risk:12},{t:"Menos de 5 horas",pts:25,risk:20}]},
+  {id:16,cat:"😴 Sono",q:"Você fica no celular depois de deitar para dormir?",sub:"A luz azul atrasa a produção de melatonina",
+   opts:[{t:"Não, apago o celular antes de deitar",pts:0,risk:0},{t:"Fico uns 15 min só",pts:8,risk:5},{t:"Fico 1–2 horas deitado no celular",pts:18,risk:14},{t:"Fico até dormir, sem horário",pts:28,risk:22}]},
+  {id:17,cat:"😴 Sono",q:"Como você se sente ao acordar para a escola?",sub:"Sono de qualidade = pressão arterial controlada",
+   opts:[{t:"Descansado e pronto",pts:0,risk:0},{t:"Cansado, mas acordo bem",pts:6,risk:3},{t:"Precisando de muito mais sono",pts:16,risk:10},{t:"Exausto — durmo na aula às vezes",pts:26,risk:18}]},
+  // ── Tela ──────────────────────────────────────────────────────────────────
   {id:5,cat:"📱 Tela",q:"Quantas horas parado usando telas por dia?",sub:"(celular, computador, TV — somando tudo)",
    opts:[{t:"Menos de 2 horas",pts:0,risk:0},{t:"2–4 horas",pts:8,risk:5},{t:"4–8 horas",pts:18,risk:12},{t:"Mais de 8 horas",pts:28,risk:18}]},
+  {id:18,cat:"📱 Tela",q:"Quanto tempo você passa no TikTok, Instagram ou YouTube por dia?",sub:"Tempo de tela sedentário acumula risco",
+   opts:[{t:"Menos de 1 hora",pts:0,risk:0},{t:"1–3 horas",pts:10,risk:6},{t:"3–5 horas",pts:20,risk:14},{t:"Mais de 5 horas",pts:30,risk:20}]},
+  // ── Estresse ──────────────────────────────────────────────────────────────
   {id:6,cat:"😤 Estresse",q:"Seu nível de estresse e ansiedade:",sub:"Cortisol elevado = vasoconstrição = pressão alta",
    opts:[{t:"Tranquilo, raramente estresso",pts:0,risk:0},{t:"Estresso às vezes, passa logo",pts:8,risk:5},{t:"Estressado frequentemente",pts:20,risk:15},{t:"Ansiedade constante",pts:30,risk:22}]},
+  {id:19,cat:"😤 Estresse",q:"Como provas, ENEM e trabalhos te afetam?",sub:"Estresse crônico por cobranças escolares eleva a PA",
+   opts:[{t:"Fico nervoso mas passa logo",pts:0,risk:0},{t:"Tenho insônia perto das provas",pts:10,risk:7},{t:"Fico ansioso por semanas",pts:20,risk:15},{t:"Ansiedade constante ao longo do ano",pts:30,risk:22}]},
+  {id:20,cat:"😤 Estresse",q:"Você tem conflitos frequentes com amigos, família ou no relacionamento?",sub:"Conflitos relacionais são fonte de estresse crônico",
+   opts:[{t:"Relacionamentos tranquilos em geral",pts:0,risk:0},{t:"Alguns conflitos, mas resolvo",pts:8,risk:5},{t:"Conflitos frequentes me afetam bastante",pts:20,risk:13},{t:"Ambiente muito difícil no dia a dia",pts:30,risk:22}]},
+  // ── Peso ──────────────────────────────────────────────────────────────────
   {id:7,cat:"⚖️ Peso",q:"Como está seu peso corporal?",sub:"Obesidade é o principal fator de HAS em adolescentes",
    opts:[{t:"Peso adequado",pts:0,risk:0},{t:"Levemente acima do ideal",pts:10,risk:8},{t:"Sobrepeso (médico comentou)",pts:22,risk:18},{t:"Obesidade diagnosticada",pts:35,risk:30}]},
-  {id:8,cat:"🧬 Família",q:"Alguém na família tem hipertensão?",sub:"Pai, mãe, avós, tios",
+  {id:21,cat:"⚖️ Peso",q:"Você já deixou de participar de atividades físicas por causa do seu peso?",sub:"Evitar movimento por autoestima cria ciclo negativo",
+   opts:[{t:"Não, participo normalmente",pts:0,risk:0},{t:"Às vezes me sinto desconfortável mas vou",pts:8,risk:4},{t:"Frequentemente evito por causa disso",pts:20,risk:14},{t:"Sempre evito por causa do peso",pts:30,risk:22}]},
+  // ── Família ───────────────────────────────────────────────────────────────
+  {id:8,cat:"🧬 Família",q:"Alguém na sua família tem hipertensão?",sub:"Pai, mãe, avós, tios",
    opts:[{t:"Ninguém que eu saiba",pts:0,risk:0},{t:"Avós ou tios distantes",pts:10,risk:8},{t:"Pai ou mãe tem hipertensão",pts:20,risk:15},{t:"Pai E mãe têm hipertensão",pts:30,risk:25}]},
+  {id:25,cat:"🧬 Família",q:"Você conhece o histórico de saúde dos seus avós?",sub:"Conhecer a história familiar é poder agir preventivamente",
+   opts:[{t:"Sim, sei bem o histórico deles",pts:0,risk:0},{t:"Sei algumas coisas",pts:5,risk:3},{t:"Sei muito pouco",pts:12,risk:7},{t:"Não sei nada sobre isso",pts:18,risk:12}]},
+  // ── Bebidas ───────────────────────────────────────────────────────────────
   {id:9,cat:"🥤 Bebidas",q:"Frequência de energéticos ou refrigerantes?",sub:"Cafeína e açúcar em excesso elevam a pressão",
    opts:[{t:"Nunca ou raramente",pts:0,risk:0},{t:"Finais de semana",pts:8,risk:5},{t:"Várias vezes por semana",pts:18,risk:12},{t:"Todo dia",pts:28,risk:18}]},
+  {id:22,cat:"🥤 Bebidas",q:"Com que frequência você toma energéticos (Monster, Red Bull)?",sub:"Cafeína em excesso eleva PA e frequência cardíaca",
+   opts:[{t:"Nunca tomei",pts:0,risk:0},{t:"Raramente, em ocasiões especiais",pts:6,risk:3},{t:"Às vezes — antes de provas ou jogos",pts:18,risk:12},{t:"Regularmente, várias vezes por semana",pts:30,risk:22}]},
+  {id:23,cat:"🥤 Bebidas",q:"Quanto refrigerante você consome por semana?",sub:"Açúcar + sódio do refrigerante = risco duplo",
+   opts:[{t:"Quase nunca bebo",pts:0,risk:0},{t:"Só no final de semana",pts:8,risk:4},{t:"A maioria dos dias",pts:18,risk:12},{t:"Todo dia, como bebida principal",pts:28,risk:20}]},
+  // ── Saúde ─────────────────────────────────────────────────────────────────
   {id:10,cat:"🩺 Saúde",q:"Você já mediu sua pressão arterial?",sub:"75% dos adolescentes hipertensos não sabem",
    opts:[{t:"Sim, regularmente — normal",pts:0,risk:0},{t:"Medi uma vez, estava normal",pts:5,risk:3},{t:"Nunca medi na vida",pts:15,risk:10},{t:"Sim, e já tive valores altos",pts:35,risk:30}]},
+  {id:24,cat:"🩺 Saúde",q:"Você faz acompanhamento médico pelo menos 1x por ano?",sub:"Check-up periódico detecta pressão alta silenciosa",
+   opts:[{t:"Sim, vou ao médico todo ano",pts:0,risk:0},{t:"Só quando estou doente",pts:10,risk:6},{t:"Fui ao médico uma vez, faz tempo",pts:18,risk:12},{t:"Nunca fui com regularidade",pts:28,risk:20}]},
 ];
+
+// Sorteia array sem mutar o original
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+// Seleciona 10 perguntas equilibradas (1–2 por categoria)
+function pickQuizQuestions(){
+  const byCat={};
+  QUIZ_QUESTIONS_BANK.forEach(q=>{if(!byCat[q.cat])byCat[q.cat]=[];byCat[q.cat].push(q);});
+  const cats=Object.keys(byCat);
+  const picked=[];
+  // 1 de cada categoria (10 categorias = 10 perguntas)
+  cats.forEach(cat=>{const pool=shuffle(byCat[cat]);picked.push(pool[0]);});
+  return shuffle(picked).slice(0,10);
+}
 
 const RISK_PROFILES=[
   {min:0,max:15,title:"HERÓI CARDIOVASCULAR",emoji:"🦸",color:C.green,rank:"S",rankColor:"#ffd700",desc:"Seus hábitos são um escudo pro seu coração!",tip:"Monitore a pressão 1x/ano. Você é o exemplo!"},
@@ -75,8 +136,8 @@ const LB_SEED=[
 ];
 
 function getRiskProfile(r){return RISK_PROFILES.find(p=>r>=p.min&&r<=p.max)||RISK_PROFILES[0];}
-function calcRisk(ans){const t=ans.reduce((s,a)=>s+(a?.risk||0),0);const mx=QUIZ_QUESTIONS.reduce((s,q)=>s+Math.max(...q.opts.map(o=>o.risk)),0);return Math.min(100,Math.round((t/mx)*100));}
-function calcScore(ans){const t=ans.reduce((s,a)=>s+(a?.pts||0),0);const mx=QUIZ_QUESTIONS.reduce((s,q)=>s+Math.max(...q.opts.map(o=>o.pts)),0);return Math.max(0,Math.round(100-(t/mx)*100));}
+function calcRisk(ans,qs){const t=ans.reduce((s,a)=>s+(a?.risk||0),0);const mx=(qs||QUIZ_QUESTIONS_BANK).reduce((s,q)=>s+Math.max(...q.opts.map(o=>o.risk)),0);return Math.min(100,Math.round((t/mx)*100));}
+function calcScore(ans,qs){const t=ans.reduce((s,a)=>s+(a?.pts||0),0);const mx=(qs||QUIZ_QUESTIONS_BANK).reduce((s,q)=>s+Math.max(...q.opts.map(o=>o.pts)),0);return Math.max(0,Math.round(100-(t/mx)*100));}
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // MÓDULO 2 — MISSÃO FAMÍLIA
@@ -96,12 +157,12 @@ const FAM_FACTORS=[
   {id:"kidneyDisease",label:"Doença renal",icon:"🫘",weight:10},
 ];
 const FAM_DEFS=[
-  {id:"father",label:"Pai",icon:"👨",gw:1.4},
-  {id:"mother",label:"Mãe",icon:"👩",gw:1.4},
-  {id:"grandpa",label:"Avô",icon:"👴",gw:0.8},
-  {id:"grandma",label:"Avó",icon:"👵",gw:0.8},
-  {id:"brother",label:"Irmão",icon:"👦",gw:1.2},
-  {id:"sister",label:"Irmã",icon:"👧",gw:1.2},
+  {id:"father",label:"Pai",icon:"👨",gw:1.4,side:"direto"},
+  {id:"mother",label:"Mãe",icon:"👩",gw:1.4,side:"direto"},
+  {id:"grandpa",label:"Avô",icon:"👴",gw:0.8,side:"paterno"},
+  {id:"grandma",label:"Avó",icon:"👵",gw:0.8,side:"materno"},
+  {id:"brother",label:"Irmão",icon:"👦",gw:1.2,side:"direto"},
+  {id:"sister",label:"Irmã",icon:"👧",gw:1.2,side:"direto"},
 ];
 function classifyMember(factors,age){
   if(!factors||!factors.length)return{level:"baixo",color:C.green,label:"Baixo",score:0};
@@ -123,8 +184,8 @@ function calcInheritedRisk(members){
   if(!mx)return 0;return Math.min(100,Math.round((t/mx)*100));
 }
 function calcExplorerScore(members,extraCount=0){
-  const a=members.filter(m=>m.added).length;
-  const w=members.filter(m=>m.added&&m.factors&&m.factors.length>0).length;
+  const a=members.length;
+  const w=members.filter(m=>m.factors&&m.factors.length>0).length;
   return Math.min(60,a*10)+Math.min(40,w*8)+Math.min(40,extraCount*10);
 }
 
@@ -459,9 +520,43 @@ function ThreeBackground({ moduleColor }) {
 // ═══════════════════════════════════════════════════════════════════════════════
 // MÓDULO 1 SCREENS
 // ═══════════════════════════════════════════════════════════════════════════════
-function M1Home({onStart,playerName}){
+function M1Home({onStart,playerName,onDevUnlock}){
+  const [showDevModal,setShowDevModal]=useState(false);
+  const [devInput,setDevInput]=useState("");
+  const [devErr,setDevErr]=useState(false);
+  const tryUnlock=()=>{
+    if(devInput==="1806"){setShowDevModal(false);setDevInput("");setDevErr(false);onDevUnlock();}
+    else{setDevErr(true);setDevInput("");}
+  };
   return(
-    <div style={{padding:"20px 16px",display:"flex",flexDirection:"column",gap:20,animation:"fadeUp .4s ease"}}>
+    <div style={{padding:"20px 16px",display:"flex",flexDirection:"column",gap:20,animation:"fadeUp .4s ease",position:"relative"}}>
+      {/* Ícone secreto dev mode */}
+      <button onClick={()=>{setShowDevModal(true);setDevErr(false);setDevInput("");}}
+        style={{position:"absolute",top:4,right:4,background:"transparent",border:"none",color:C.grayDk,fontSize:16,cursor:"pointer",padding:6,opacity:0.35,lineHeight:1}}
+        title="">⚙️</button>
+      {showDevModal&&(
+        <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,.85)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:9999}}>
+          <div style={{background:C.card,border:`1px solid ${C.borderHi}`,borderRadius:18,padding:28,width:280,display:"flex",flexDirection:"column",gap:14,alignItems:"center"}}>
+            <div style={{fontSize:32}}>🔧</div>
+            <div style={{fontFamily:"Impact,sans-serif",fontSize:20,letterSpacing:3,color:C.white}}>MODO DEV</div>
+            <div style={{color:C.gray,fontSize:13}}>Senha de acesso</div>
+            <input
+              autoFocus
+              type="password"
+              value={devInput}
+              onChange={e=>{setDevInput(e.target.value);setDevErr(false);}}
+              onKeyDown={e=>e.key==="Enter"&&tryUnlock()}
+              placeholder="••••"
+              style={{width:"100%",padding:"11px 14px",background:C.surface,border:`2px solid ${devErr?C.red:C.borderHi}`,borderRadius:10,color:C.white,fontSize:20,textAlign:"center",outline:"none",letterSpacing:6}}
+            />
+            {devErr&&<div style={{color:C.red,fontSize:12}}>Senha incorreta</div>}
+            <div style={{display:"flex",gap:10,width:"100%"}}>
+              <Btn onClick={()=>{setShowDevModal(false);setDevInput("");setDevErr(false);}} color={C.gray} style={{flex:1,fontSize:13}}>Cancelar</Btn>
+              <Btn onClick={tryUnlock} color={C.teal} style={{flex:1,fontSize:13}}>Entrar</Btn>
+            </div>
+          </div>
+        </div>
+      )}
       <div style={{textAlign:"center"}}>
         <div style={{fontSize:80,animation:"hb 1.4s ease infinite"}}>❤️</div>
         <div style={{fontFamily:"Impact,sans-serif",fontSize:44,letterSpacing:4,background:`linear-gradient(135deg,${C.red},${C.orange})`,WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent",lineHeight:1}}>PRESSÃO</div>
@@ -503,12 +598,74 @@ function M1Home({onStart,playerName}){
   );
 }
 
+function DevPanel({onJump,onClose}){
+  const modules=[
+    {label:"M1 — Quiz de Risco",color:C.red,screens:[
+      {name:"m1quiz",icon:"❤️",label:"Quiz"},
+      {name:"m1result",icon:"📊",label:"Resultado M1"},
+    ]},
+    {label:"M2 — Família",color:C.amber,screens:[
+      {name:"m2sel",icon:"👨‍👩‍👧",label:"Seletor"},
+      {name:"m2tree",icon:"🧬",label:"Árvore"},
+    ]},
+    {label:"M3 — Prevenção",color:C.green,screens:[
+      {name:"m3intro",icon:"🛡️",label:"Intro"},
+      {name:"m3challenge",icon:"⚔️",label:"Desafio"},
+      {name:"m3result",icon:"🏆",label:"Resultado M3"},
+    ]},
+    {label:"M4 — Sintomas",color:C.orange,screens:[
+      {name:"m4intro",icon:"🔍",label:"Intro"},
+      {name:"m4game",icon:"🎯",label:"Game"},
+      {name:"m4result",icon:"✅",label:"Resultado M4"},
+    ]},
+    {label:"M5 — Consequências",color:C.red,screens:[
+      {name:"m5intro",icon:"⚠️",label:"Intro"},
+      {name:"m5game",icon:"💥",label:"Game"},
+      {name:"m5result",icon:"📈",label:"Resultado M5"},
+    ]},
+    {label:"M6 — Como Ajudar",color:C.teal,screens:[
+      {name:"m6intro",icon:"🏥",label:"Intro"},
+      {name:"m6game",icon:"🤝",label:"Game"},
+    ]},
+    {label:"Quiz Final + Vitória",color:C.purple,screens:[
+      {name:"quizfinalintro",icon:"📝",label:"Quiz Intro"},
+      {name:"quizfinal",icon:"🧠",label:"Quiz"},
+      {name:"victory",icon:"🎉",label:"Vitória"},
+    ]},
+  ];
+  return(
+    <div style={{padding:"16px",display:"flex",flexDirection:"column",gap:16,animation:"fadeUp .3s ease"}}>
+      <div style={{display:"flex",alignItems:"center",gap:10}}>
+        <div style={{fontSize:28}}>🔧</div>
+        <div>
+          <div style={{fontFamily:"Impact,sans-serif",fontSize:22,letterSpacing:3,color:C.white}}>MODO DEV</div>
+          <div style={{color:C.grayDk,fontSize:11}}>Acesso direto aos módulos</div>
+        </div>
+        <button onClick={onClose} style={{marginLeft:"auto",background:"transparent",border:`1px solid ${C.border}`,color:C.gray,borderRadius:8,padding:"4px 10px",cursor:"pointer",fontSize:12}}>✕ Sair</button>
+      </div>
+      {modules.map(({label,color,screens})=>(
+        <div key={label} style={{background:C.card,border:`1px solid ${color}33`,borderRadius:14,padding:12}}>
+          <div style={{color,fontWeight:800,fontSize:12,letterSpacing:1,marginBottom:8}}>{label}</div>
+          <div style={{display:"flex",flexWrap:"wrap",gap:8}}>
+            {screens.map(({name,icon,label:sl})=>(
+              <button key={name} onClick={()=>onJump(name)}
+                style={{background:C.surface,border:`1px solid ${color}55`,borderRadius:10,padding:"8px 14px",cursor:"pointer",display:"flex",alignItems:"center",gap:6,color:C.white,fontSize:13,fontWeight:600}}>
+                <span style={{fontSize:16}}>{icon}</span>{sl}
+              </button>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function M1Name({onConfirm}){
   const [name,setName]=useState("");
   return(
     <div style={{display:"flex",flexDirection:"column",alignItems:"center",padding:"48px 16px",gap:20,animation:"fadeUp .4s ease"}}>
       <div style={{fontSize:60}}>🎮</div>
-      <div style={{fontFamily:"Impact,sans-serif",fontSize:26,letterSpacing:4,color:C.white,textAlign:"center"}}>COMO TE CHAMAS?</div>
+      <div style={{fontFamily:"Impact,sans-serif",fontSize:26,letterSpacing:4,color:C.white,textAlign:"center"}}>QUAL SEU NOME?</div>
       <input type="text" value={name} onChange={e=>setName(e.target.value)} placeholder="Nickname..." maxLength={16}
         style={{width:"100%",maxWidth:320,padding:"13px 16px",background:C.surface,border:`2px solid ${C.borderHi}`,borderRadius:13,color:C.white,fontSize:18,textAlign:"center",outline:"none",fontFamily:"Impact,sans-serif",letterSpacing:2}}
         onFocus={e=>e.target.style.borderColor=C.red} onBlur={e=>e.target.style.borderColor=C.borderHi}
@@ -519,15 +676,18 @@ function M1Name({onConfirm}){
   );
 }
 
-function M1Quiz({questions,onFinish}){
-  const [qi,setQi]=useState(0);const [answers,setAnswers]=useState(Array(questions.length).fill(null));const [sel,setSel]=useState(null);
+function M1Quiz({onFinish}){
+  const [selected]=useState(()=>pickQuizQuestions());
+  const [qi,setQi]=useState(0);const [answers,setAnswers]=useState(Array(10).fill(null));const [sel,setSel]=useState(null);
   const catColors={"🍔 Alimentação":C.orange,"🧂 Sal":C.yellow,"🏃 Exercício":C.green,"😴 Sono":C.teal,"📱 Tela":C.purple,"😤 Estresse":C.red,"⚖️ Peso":C.orange,"🧬 Família":C.teal,"🥤 Bebidas":C.yellow,"🩺 Saúde":C.green};
-  const q=questions[qi];const cc=catColors[q.cat]||C.white;
+  const q=selected[qi];const cc=catColors[q.cat]||C.white;
+  const questions=selected;
   const choose=(i,opt)=>{
+    SFX.click();
     const na=[...answers];na[qi]=opt;setAnswers(na);setSel(i);
     setTimeout(()=>{
-      if(qi<questions.length-1){setQi(v=>v+1);setSel(null);}
-      else onFinish(na);
+      if(qi<selected.length-1){setQi(v=>v+1);setSel(null);}
+      else onFinish(na,selected);
     },600);
   };
   return(
@@ -561,11 +721,12 @@ function M1Quiz({questions,onFinish}){
   );
 }
 
-function M1Result({answers,score,risk,playerName,onNext}){
+function M1Result({answers,score,risk,playerName,onNext,questions}){
   const prof=getRiskProfile(risk);
   const [phase,setPhase]=useState(0);
-  useEffect(()=>{const t1=setTimeout(()=>setPhase(1),800);const t2=setTimeout(()=>setPhase(2),2000);return()=>{clearTimeout(t1);clearTimeout(t2);};},[]);
-  const worst=answers.map((a,i)=>({q:QUIZ_QUESTIONS[i],a,risk:a?.risk||0})).sort((x,y)=>y.risk-x.risk).slice(0,3);
+  useEffect(()=>{SFX.levelUp();const t1=setTimeout(()=>setPhase(1),800);const t2=setTimeout(()=>setPhase(2),2000);return()=>{clearTimeout(t1);clearTimeout(t2);};},[]);
+  const qs=questions||QUIZ_QUESTIONS_BANK.slice(0,10);
+  const worst=answers.map((a,i)=>({q:qs[i],a,risk:a?.risk||0})).filter(x=>x.q).sort((x,y)=>y.risk-x.risk).slice(0,3);
   return(
     <div style={{padding:"16px",display:"flex",flexDirection:"column",gap:18,animation:"fadeUp .4s ease"}}>
       <div style={{textAlign:"center",background:`${prof.color}11`,border:`1px solid ${prof.color}33`,borderRadius:20,padding:"24px 16px",boxShadow:`0 0 40px ${prof.color}18`}}>
@@ -743,13 +904,13 @@ function M2Detail({member,memberDef,onSave,onBack}){
 }
 
 function M2Tree({members,onEdit,onFinish,playerRisk,extraMembers}){
-  const added=members.filter(m=>m.added);
+  const added=members.filter(m=>m.visited);
   const inh=calcInheritedRisk(added);
   const exp=calcExplorerScore(added,(extraMembers||[]).length);
   const rc=inh>60?C.red:inh>40?C.orange:inh>20?C.yellow:C.green;
   const total=Math.min(100,Math.round(playerRisk*.5+inh*.5));
   const tc=total>50?C.red:total>30?C.orange:total>15?C.yellow:C.green;
-  const sides={paterno:added.filter(m=>FAM_DEFS.find(f=>f.id===m.id)?.side==="paterno"),materno:added.filter(m=>FAM_DEFS.find(f=>f.id===m.id)?.side==="materno"),direto:added.filter(m=>FAM_DEFS.find(f=>f.id===m.id)?.side==="direto")};
+  const sides={paterno:members.filter(m=>FAM_DEFS.find(f=>f.id===m.id)?.side==="paterno"),materno:members.filter(m=>FAM_DEFS.find(f=>f.id===m.id)?.side==="materno"),direto:members.filter(m=>FAM_DEFS.find(f=>f.id===m.id)?.side==="direto")};
   return(
     <div style={{padding:"16px",display:"flex",flexDirection:"column",gap:16,animation:"fadeUp .4s ease"}}>
       <div><Tag label="Árvore Familiar" color={C.amber}/><div style={{fontFamily:"Impact,sans-serif",fontSize:20,color:C.white,letterSpacing:2,marginTop:6}}>MAPA CARDIOVASCULAR</div></div>
@@ -849,12 +1010,13 @@ function M3Challenge({challenge,onSubmit,challengeIndex,totalChallenges,unlocked
     const bonus=checkKeywords(text,challenge.bonusKeywords);
     const newAllies=checkAllies(text);
     const hit=found.length>=challenge.minKeywords;
-    if(!hit){setShake(true);setTimeout(()=>setShake(false),600);return;}
+    if(!hit){SFX.wrong();setShake(true);setTimeout(()=>setShake(false),600);return;}
     const basePoints=hit?challenge.points:0;
     const bonusPoints=bonus.length>0?challenge.bonusPoints:0;
     const comboMultiplier=combo>=3?1.5:combo>=2?1.25:1;
     const total=Math.round((basePoints+bonusPoints)*comboMultiplier);
     setResult({hit,found,bonus,newAllies,total,basePoints,bonusPoints,comboMultiplier});
+    if(comboMultiplier>=1.5)SFX.combo();else SFX.correct();
     setSubmitted(true);
     setXp(total);
   };
@@ -1026,7 +1188,7 @@ function M3Compendium({responses,onBack}){
 
 function M3Result({responses,score,prevScore,playerName,familyRisk,personalRisk,unlockedAllies,onRestart,onCompendium,onNext}){
   const [phase,setPhase]=useState(0);
-  useEffect(()=>{const t1=setTimeout(()=>setPhase(1),800);const t2=setTimeout(()=>setPhase(2),2000);return()=>{clearTimeout(t1);clearTimeout(t2);};},[]);
+  useEffect(()=>{SFX.levelUp();const t1=setTimeout(()=>setPhase(1),800);const t2=setTimeout(()=>setPhase(2),2000);return()=>{clearTimeout(t1);clearTimeout(t2);};},[]);
 
   const prevPoints=responses.filter(r=>r&&r.hit).reduce((s,r)=>s+(r.total||0),0);
   const totalScore=Math.min(300,prevScore+prevPoints+score);
@@ -1133,28 +1295,23 @@ function M3Result({responses,score,prevScore,playerName,familyRisk,personalRisk,
 // MÓDULO 4 — CAÇADOR DE SINTOMAS
 // ═══════════════════════════════════════════════════════════════════════════════
 const M4_SYMPTOMS=[
-  // Sintomas reais da hipertensão severa
+  // 5 sintomas reais da hipertensão severa
   {id:1,text:"Dor de cabeça intensa na nuca",emoji:"🤕",real:true,tip:"Clássico da hipertensão severa — costuma piorar de manhã ao acordar"},
   {id:2,text:"Tontura e vertigem",emoji:"😵",real:true,tip:"O fluxo sanguíneo elevado afeta o equilíbrio e o ouvido interno"},
   {id:3,text:"Visão turva ou embaçada",emoji:"👁️",real:true,tip:"Os vasos da retina sofrem com a pressão — pode causar dano permanente"},
   {id:4,text:"Sangramento nasal",emoji:"🩸",real:true,tip:"Vasos frágeis no nariz rompem facilmente sob pressão elevada"},
   {id:5,text:"Falta de ar repentina",emoji:"😮‍💨",real:true,tip:"O coração sobrecarregado compromete a oxigenação do sangue"},
-  {id:6,text:"Dor ou aperto no peito",emoji:"💔",real:true,tip:"Sinal de alerta cardíaco sério — procure emergência imediatamente"},
-  {id:7,text:"Zumbido no ouvido",emoji:"👂",real:true,tip:"A pressão alta ressoa nos vasos do ouvido interno (acúfeno)"},
-  {id:8,text:"Palpitações / coração acelerado",emoji:"💓",real:true,tip:"O coração compensa a resistência dos vasos com batimentos mais fortes"},
-  {id:9,text:"Cansaço e fadiga extrema",emoji:"😴",real:true,tip:"O esforço extra do coração drena a energia do corpo"},
-  {id:10,text:"Rosto vermelho e quente",emoji:"🥵",real:true,tip:"Vasodilatação facial causada pela pressão elevada"},
-  {id:11,text:"Náusea e enjoo",emoji:"🤢",real:true,tip:"Em crises hipertensivas severas, o sistema nervoso reage com náusea"},
-  {id:12,text:"Sensação de peso na cabeça",emoji:"🧠",real:true,tip:"Pressão intracraniana aumentada — sinal de que algo está errado"},
-  // Distratores (não são sintomas de hipertensão)
-  {id:13,text:"Tosse seca persistente",emoji:"🤧",real:false,tip:"Típico de infecções respiratórias ou certos remédios — não da pressão"},
-  {id:14,text:"Coceira intensa na pele",emoji:"🦟",real:false,tip:"Relacionado a alergias ou condições dermatológicas, não cardiovascular"},
-  {id:15,text:"Dor de garganta",emoji:"😤",real:false,tip:"Sinal de infecção viral ou bacteriana — sem relação com pressão arterial"},
-  {id:16,text:"Diarreia frequente",emoji:"🚽",real:false,tip:"Gastrointestinal — pode ser intoxicação, vírus ou ansiedade"},
-  {id:17,text:"Febre alta",emoji:"🌡️",real:false,tip:"A hipertensão não causa febre — febre é sinal de infecção"},
-  {id:18,text:"Manchas vermelhas na pele",emoji:"🌸",real:false,tip:"Típico de reações alérgicas ou doenças como sarampo e rubéola"},
-  {id:19,text:"Espirros frequentes",emoji:"🤧",real:false,tip:"Sinal de rinite alérgica, gripe ou poeira — não hipertensão"},
-  {id:20,text:"Dor forte nos joelhos",emoji:"🦵",real:false,tip:"Articulações — área de ortopedia, não cardiologia"},
+  // Distratores (não são sintomas típicos de hipertensão)
+  {id:6,text:"Dor ou aperto no peito",emoji:"💔",real:false,tip:"Aperto no peito é sinal cardíaco geral — isolado não indica hipertensão"},
+  {id:7,text:"Zumbido no ouvido",emoji:"👂",real:false,tip:"Pode ocorrer em outras condições; não é sinal específico de pressão alta"},
+  {id:8,text:"Palpitações / coração acelerado",emoji:"💓",real:false,tip:"Palpitações têm muitas causas — ansiedade, café, arritmia"},
+  {id:9,text:"Cansaço e fadiga extrema",emoji:"😴",real:false,tip:"Fadiga é inespecífica — pode ser anemia, estresse, má alimentação"},
+  {id:10,text:"Rosto vermelho e quente",emoji:"🥵",real:false,tip:"Pode ser calor, vergonha ou bebida — não é diagnóstico de pressão alta"},
+  {id:11,text:"Tosse seca persistente",emoji:"🤧",real:false,tip:"Típico de infecções respiratórias ou certos remédios — não da pressão"},
+  {id:12,text:"Coceira intensa na pele",emoji:"🦟",real:false,tip:"Relacionado a alergias ou condições dermatológicas, não cardiovascular"},
+  {id:13,text:"Dor de garganta",emoji:"😤",real:false,tip:"Sinal de infecção viral ou bacteriana — sem relação com pressão arterial"},
+  {id:14,text:"Febre alta",emoji:"🌡️",real:false,tip:"A hipertensão não causa febre — febre é sinal de infecção"},
+  {id:15,text:"Dor forte nos joelhos",emoji:"🦵",real:false,tip:"Articulações — área de ortopedia, não cardiologia"},
 ];
 
 function shuffleArr(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
@@ -1175,10 +1332,10 @@ function M4Intro({onStart}){
         <div style={{color:C.amber,fontSize:12,fontWeight:800,letterSpacing:2,marginBottom:12}}>📋 COMO JOGAR</div>
         <div style={{display:"flex",flexDirection:"column",gap:10}}>
           {[
-            ["🎯","Selecione todos os sintomas que pertencem à hipertensão severa"],
-            ["✅","Acerte um sintoma real: +8 pontos"],
-            ["❌","Marque um que não é sintoma: −4 pontos"],
-            ["🏆","Encontre todos os 12 sem errar: badge especial!"],
+            ["🎯","Escolha exatamente 5 sintomas da hipertensão severa entre as 15 opções"],
+            ["✅","Acerte um sintoma real: +16 pontos"],
+            ["❌","Marque um que não é sintoma: −8 pontos"],
+            ["🏆","Acerte todos os 5 sem errar: badge especial!"],
           ].map(([ic,tx])=>(
             <div key={tx} style={{display:"flex",alignItems:"flex-start",gap:10}}>
               <span style={{fontSize:18,flexShrink:0}}>{ic}</span>
@@ -1197,13 +1354,14 @@ function M4Game({onFinish}){
   const [selected,setSelected]=useState(new Set());
   const [submitted,setSubmitted]=useState(false);
 
-  const toggle=(id)=>{if(submitted)return;setSelected(p=>{const n=new Set(p);n.has(id)?n.delete(id):n.add(id);return n;});};
+  const MAX_SEL=5;
+  const toggle=(id)=>{if(submitted)return;setSelected(p=>{const n=new Set(p);if(n.has(id)){n.delete(id);SFX.click();return n;}if(n.size>=MAX_SEL)return p;SFX.click();n.add(id);return n;});};
 
   const realSymptoms=M4_SYMPTOMS.filter(s=>s.real);
   const correctHits=submitted?realSymptoms.filter(s=>selected.has(s.id)).length:0;
   const wrongHits=submitted?M4_SYMPTOMS.filter(s=>!s.real&&selected.has(s.id)).length:0;
-  const score=submitted?Math.max(0,correctHits*8-wrongHits*4):0;
-  const perfect=correctHits===12&&wrongHits===0;
+  const score=submitted?Math.max(0,correctHits*16-wrongHits*8):0;
+  const perfect=correctHits===5&&wrongHits===0;
 
   const getCardSt=(s)=>{
     const isSel=selected.has(s.id);
@@ -1224,14 +1382,14 @@ function M4Game({onFinish}){
         <div style={{fontFamily:"Impact,sans-serif",fontSize:22,color:C.red,letterSpacing:2}}>🔍 CAÇADOR DE SINTOMAS</div>
         <div style={{color:C.gray,fontSize:13,marginTop:4}}>
           {submitted
-            ?`${correctHits} de 12 sintomas encontrados · ${wrongHits} erro${wrongHits!==1?"s":""}`
-            :`${selected.size} selecionados — marque todos os sintomas da hipertensão severa`}
+            ?`${correctHits} de 5 sintomas encontrados · ${wrongHits} erro${wrongHits!==1?"s":""}`
+            :`${selected.size}/5 selecionados — escolha exatamente 5 sintomas da hipertensão severa`}
         </div>
       </div>
 
       {submitted&&(
         <div style={{textAlign:"center",background:perfect?`${C.green}15`:`${C.amber}11`,border:`1px solid ${perfect?C.green:C.amber}44`,borderRadius:16,padding:"16px 12px",animation:"popIn .4s ease"}}>
-          <div style={{fontSize:44,marginBottom:4}}>{perfect?"🏆":correctHits>=9?"🥇":correctHits>=6?"🥈":"🥉"}</div>
+          <div style={{fontSize:44,marginBottom:4}}>{perfect?"🏆":correctHits>=4?"🥇":correctHits>=3?"🥈":"🥉"}</div>
           <div style={{fontFamily:"Impact,sans-serif",fontSize:40,color:perfect?C.green:C.amber,filter:`drop-shadow(0 0 10px ${perfect?C.green:C.amber})`}}>{score} <span style={{fontSize:18,color:C.gray}}>pts</span></div>
           {perfect&&<div style={{color:C.green,fontSize:13,fontWeight:700,marginTop:4}}>🎉 PERFEITO! Todos os sintomas encontrados!</div>}
         </div>
@@ -1269,8 +1427,8 @@ function M4Game({onFinish}){
       )}
 
       {!submitted?(
-        <Btn onClick={()=>selected.size>0&&setSubmitted(true)} color={C.red} size="lg" style={{width:"100%",opacity:selected.size===0?.4:1}}>
-          ⚡ VERIFICAR RESPOSTAS ({selected.size} selecionados)
+        <Btn onClick={()=>{if(selected.size===MAX_SEL){const rh=M4_SYMPTOMS.filter(s=>s.real&&selected.has(s.id)).length;const wh=M4_SYMPTOMS.filter(s=>!s.real&&selected.has(s.id)).length;if(rh===5&&wh===0)SFX.levelUp();else if(rh>wh)SFX.correct();else SFX.wrong();setSubmitted(true);}}} color={C.red} size="lg" style={{width:"100%",opacity:selected.size<MAX_SEL?.4:1}}>
+          ⚡ VERIFICAR RESPOSTAS {selected.size<MAX_SEL?`(${MAX_SEL-selected.size} restantes)`:"→"}
         </Btn>
       ):(
         <Btn onClick={()=>onFinish(score,perfect)} color={C.green} size="lg" style={{width:"100%",color:"#000"}}>
@@ -1283,7 +1441,7 @@ function M4Game({onFinish}){
 
 function M4Result({score,perfect,totalScore,playerName,onNext,onRestart}){
   const [phase,setPhase]=useState(0);
-  useEffect(()=>{const t1=setTimeout(()=>setPhase(1),600),t2=setTimeout(()=>setPhase(2),1400);return()=>{clearTimeout(t1);clearTimeout(t2);};},[]);
+  useEffect(()=>{if(perfect)SFX.combo();else SFX.levelUp();const t1=setTimeout(()=>setPhase(1),600),t2=setTimeout(()=>setPhase(2),1400);return()=>{clearTimeout(t1);clearTimeout(t2);};},[]);
   return(
     <div style={{padding:"16px",display:"flex",flexDirection:"column",gap:18,animation:"fadeUp .4s ease"}}>
       <div style={{textAlign:"center",background:`${C.purple}11`,border:`1px solid ${C.purple}33`,borderRadius:20,padding:"28px 20px",boxShadow:`0 0 40px ${C.purple}18`}}>
@@ -1328,7 +1486,8 @@ function M4Result({score,perfect,totalScore,playerName,onNext,onRestart}){
 // ═══════════════════════════════════════════════════════════════════════════════
 // MÓDULO 5 — CONSEQUÊNCIAS (SIMULAÇÃO NARRATIVA)
 // ═══════════════════════════════════════════════════════════════════════════════
-const M5_SCENARIOS=[
+// Banco de cenários M5 — 6 casos, 3 sorteados por jogo
+const M5_SCENARIOS_BANK=[
   {id:"avc",icon:"🧠",title:"AVC",color:C.red,
    intro:"João, 45 anos. Pressão 180/110 mmHg há meses sem tratamento. Hoje tudo muda.",
    steps:[
@@ -1370,7 +1529,49 @@ const M5_SCENARIOS=[
         {t:"Recusar — tenho certeza que não vou precisar",dmg:35,ok:false,fb:"❌ Sem fístula pronta, diálise de emergência é mais arriscada."},
         {t:"Aceitar e manter tratamento rigoroso",dmg:0,ok:true,fb:"✅ Preparar acesso não é desistir. É estar pronto. Decisão sábia."},
         {t:"Pesquisar remédios naturais online",dmg:30,ok:false,fb:"❌ Sem evidência e potencialmente nefrotóxicos. Situação piorou."}]}],
-   lesson:"HAS é a 2ª causa de insuficiência renal no Brasil. Controle precoce pode evitar a diálise."}
+   lesson:"HAS é a 2ª causa de insuficiência renal no Brasil. Controle precoce pode evitar a diálise."},
+  {id:"jovem_hta",icon:"🧑‍⚕️",title:"Hipertensão Jovem",color:C.amber,
+   intro:"Bia, 16 anos. Na triagem escolar, PA: 155/100 mmHg. O médico quer investigar. O pai acha exagero.",
+   steps:[
+     {sit:"Médico confirma hipertensão. Pai de Bia diz: 'é nervo, vai passar'. Bia precisa decidir.",
+      choices:[
+        {t:"Concordar com o pai e ignorar",dmg:40,ok:false,fb:"❌ HAS juvenil ignorada danifica coração, rins e cérebro silenciosamente por anos."},
+        {t:"Pedir segunda opinião e investigar a causa",dmg:0,ok:true,fb:"✅ Bia descobriu doença renal leve causando HAS. Tratamento precoce impediu danos permanentes."},
+        {t:"Tomar remédio 1 mês e parar",dmg:25,ok:false,fb:"⚠️ Abandonar o tratamento fez a pressão voltar ainda mais alta."}]},
+     {sit:"Com tratamento, médico orienta mudanças de estilo de vida. Bia escolhe o que vai fazer.",
+      choices:[
+        {t:"Só tomar o remédio, sem mudar hábitos",dmg:20,ok:false,fb:"⚠️ Remédio ajuda, mas sem mudança de hábitos a dose aumenta progressivamente."},
+        {t:"Mudar a alimentação E manter a medicação",dmg:0,ok:true,fb:"✅ Bia normalizou a PA em 6 meses e reduziu a dose do remédio pela metade!"},
+        {t:"Parar o remédio quando se sentir bem",dmg:35,ok:false,fb:"❌ HAS não tem sintoma. Sentir-se bem não significa estar controlada. Crise horas depois."}]}],
+   lesson:"HAS em adolescentes é subestimada — afeta 5% dos jovens no Brasil. Diagnóstico precoce muda tudo."},
+  {id:"crise_familiar",icon:"👨‍👩‍👧",title:"Crise em Casa",color:C.orange,
+   intro:"Lucas, 15 anos. São 23h. Sua mãe hipertensa acorda com PA 190/115, dor na nuca e visão embaçada. O pai não está.",
+   steps:[
+     {sit:"São 23h. Mãe com PA muito alta, sintomas neurológicos. Lucas está sozinho com ela.",
+      choices:[
+        {t:"Dar o remédio dela e colocar pra dormir",dmg:35,ok:false,fb:"❌ Crise hipertensiva com visão embaçada é emergência. Remédio em casa não é suficiente."},
+        {t:"Ligar para o SAMU (192) imediatamente",dmg:0,ok:true,fb:"✅ Lucas agiu certo! A mãe foi atendida em 12 minutos. Sem sequelas."},
+        {t:"Esperar o pai chegar para decidir",dmg:40,ok:false,fb:"❌ Esperar 40 min com PA 190/115 e sintomas neurológicos causou dano vascular."}]},
+     {sit:"No hospital, médico pergunta os remédios que a mãe usa. Lucas não sabe de cabeça.",
+      choices:[
+        {t:"Dizer que não sabe nada",dmg:15,ok:false,fb:"⚠️ Sem saber os remédios, equipe perdeu tempo valioso buscando informações."},
+        {t:"Voltar em casa buscar as caixas dos remédios",dmg:5,ok:false,fb:"⚠️ Útil, mas Lucas poderia ter fotografado antes de sair de casa."},
+        {t:"Mostrar fotos das caixas salvas no celular",dmg:0,ok:true,fb:"✅ Lucas tinha fotos! O médico ajustou o tratamento em segundos."}]}],
+   lesson:"Salve fotos dos remédios de quem você ama. Em emergência, essa informação salva minutos — e vidas."},
+  {id:"obesidade",icon:"⚖️",title:"Peso e Pressão",color:C.yellow,
+   intro:"Rodrigo, 17 anos, sobrepeso. Médico detecta PA 148/95. 'Pré-hipertensão grave. Seu peso está afetando a pressão.'",
+   steps:[
+     {sit:"Médico recomenda perda de peso antes de remédios. Rodrigo decide como agir.",
+      choices:[
+        {t:"Fazer dieta radical para emagrecer rápido",dmg:25,ok:false,fb:"⚠️ Dietas radicais causam efeito sanfona e estresse metabólico. PA ficou instável."},
+        {t:"Acompanhamento com nutricionista + caminhada",dmg:0,ok:true,fb:"✅ Perda de 8kg em 4 meses normalizou a PA de Rodrigo sem precisar de remédio!"},
+        {t:"Ignorar — pressão assim não mata jovem",dmg:40,ok:false,fb:"❌ Em 2 anos sem controle, Rodrigo desenvolveu hipertrofia cardíaca. Dano permanente."}]},
+     {sit:"Colegas oferecem termogênicos 'para secar'. Rodrigo está tentado.",
+      choices:[
+        {t:"Tomar — é natural, não faz mal",dmg:30,ok:false,fb:"❌ Termogênicos e estimulantes elevam PA. Com pré-HAS, o risco de crise é real."},
+        {t:"Consultar o médico antes de qualquer coisa",dmg:0,ok:true,fb:"✅ Médico explicou que os suplementos eram contraindicados. Rodrigo evitou uma crise."},
+        {t:"Tomar só nos dias de academia",dmg:20,ok:false,fb:"⚠️ Efeito cumulativo. Mesmo uso esporádico elevou a PA nos dias seguintes."}]}],
+   lesson:"Obesidade é a principal causa de HAS em jovens. Perda de 5–10% do peso pode normalizar a pressão sem remédios."},
 ];
 
 function M5Intro({onStart}){
@@ -1400,13 +1601,14 @@ function M5Intro({onStart}){
 }
 
 function M5Game({onFinish}){
+  const [scenarios]=useState(()=>shuffle([...M5_SCENARIOS_BANK]).slice(0,3));
   const [scenIdx,setScenIdx]=useState(0);
   const [stepIdx,setStepIdx]=useState(0);
   const [totalDmg,setTotalDmg]=useState(0);
   const [sel,setSel]=useState(null);
   const [showFb,setShowFb]=useState(false);
   const [phase,setPhase]=useState("intro");
-  const sc=M5_SCENARIOS[scenIdx];
+  const sc=scenarios[scenIdx];
   const step=sc?.steps[stepIdx];
 
   const choose=(ci)=>{
@@ -1419,19 +1621,19 @@ function M5Game({onFinish}){
     else setPhase("lesson");
   };
   const nextScen=()=>{
-    if(scenIdx<M5_SCENARIOS.length-1){setScenIdx(i=>i+1);setStepIdx(0);setSel(null);setShowFb(false);setPhase("intro");}
+    if(scenIdx<scenarios.length-1){setScenIdx(i=>i+1);setStepIdx(0);setSel(null);setShowFb(false);setPhase("intro");}
     else onFinish(Math.max(0,60-totalDmg),totalDmg);
   };
 
   return(
     <div style={{padding:"16px",display:"flex",flexDirection:"column",gap:14,animation:"fadeUp .4s ease"}}>
       <div style={{display:"flex",alignItems:"center",gap:10}}>
-        <Tag label={`Caso ${scenIdx+1}/${M5_SCENARIOS.length}`} color={sc.color}/>
+        <Tag label={`Caso ${scenIdx+1}/${scenarios.length}`} color={sc.color}/>
         <div style={{marginLeft:"auto",background:`${C.red}22`,border:`1px solid ${C.red}44`,borderRadius:8,padding:"4px 10px"}}>
           <span style={{color:C.red,fontWeight:800,fontSize:13}}>💀 {totalDmg}% dano</span>
         </div>
       </div>
-      <ProgressBar value={scenIdx*2+stepIdx} max={M5_SCENARIOS.length*2} color={sc.color}/>
+      <ProgressBar value={scenIdx*2+stepIdx} max={scenarios.length*2} color={sc.color}/>
 
       {phase==="intro"&&(
         <div style={{animation:"fadeUp .4s ease"}}>
@@ -1492,8 +1694,8 @@ function M5Game({onFinish}){
             <div style={{fontFamily:"Impact,sans-serif",fontSize:16,color:sc.color,marginBottom:10}}>LIÇÃO DO CASO</div>
             <p style={{color:C.grayLt,fontSize:14,lineHeight:1.7,margin:0}}>{sc.lesson}</p>
           </div>
-          <Btn onClick={nextScen} color={scenIdx<M5_SCENARIOS.length-1?C.teal:C.green} size="lg" style={{width:"100%",color:"#000"}}>
-            {scenIdx<M5_SCENARIOS.length-1?`PRÓXIMO: ${M5_SCENARIOS[scenIdx+1].title} →`:"📊 VER RELATÓRIO DE DANO →"}
+          <Btn onClick={nextScen} color={scenIdx<scenarios.length-1?C.teal:C.green} size="lg" style={{width:"100%",color:"#000"}}>
+            {scenIdx<scenarios.length-1?`PRÓXIMO: ${scenarios[scenIdx+1].title} →`:"📊 VER RELATÓRIO DE DANO →"}
           </Btn>
         </div>
       )}
@@ -1503,7 +1705,7 @@ function M5Game({onFinish}){
 
 function M5Result({score,totalDamage,totalScore,onNext}){
   const [phase,setPhase]=useState(0);
-  useEffect(()=>{const t=setTimeout(()=>setPhase(1),600);return()=>clearTimeout(t);},[]);
+  useEffect(()=>{if(totalDamage===0)SFX.combo();else SFX.levelUp();const t=setTimeout(()=>setPhase(1),600);return()=>clearTimeout(t);},[]);
   const dmgColor=totalDamage===0?C.green:totalDamage<=40?C.yellow:totalDamage<=80?C.orange:C.red;
   const dmgLabel=totalDamage===0?"ZERO DANO — PERFEITO!":totalDamage<=40?"DANO LEVE":totalDamage<=80?"DANO MODERADO":"DANO GRAVE";
   return(
@@ -1623,26 +1825,97 @@ function M6Game({onFinish}){
 // ═══════════════════════════════════════════════════════════════════════════════
 // QUIZ FINAL + TELA DE VITÓRIA
 // ═══════════════════════════════════════════════════════════════════════════════
-const FINAL_QUIZ=[
-  {id:1,module:"Módulo 1",moduleColor:C.red,icon:"❤️",q:"Qual desses hábitos aumenta MAIS o risco de hipertensão?",
+// Banco do quiz final — 3 perguntas por módulo = 18 total
+// A cada jogo 1 é sorteada de cada módulo = 6 perguntas únicas
+const FINAL_QUIZ_BANK=[
+  // ── Módulo 1 ──────────────────────────────────────────────────────────────
+  {id:"m1a",module:"Módulo 1",moduleColor:C.red,icon:"❤️",
+   q:"Qual desses hábitos aumenta MAIS o risco de hipertensão?",
    opts:["Comer pouca fruta","Fumar cigarro","Dormir 8 horas por dia","Praticar esportes"],correct:1,
-   exp:"O cigarro contrai imediatamente os vasos, elevando a PA em 10-20 mmHg por 30 minutos após cada cigarro."},
-  {id:2,module:"Módulo 2",moduleColor:C.amber,icon:"🧬",q:"Se seu pai E sua mãe têm hipertensão, o que isso significa para você?",
-   opts:["Nada — apenas hábitos importam","Risco dobrado por herança genética","Zero risco se você fizer exercícios","Somente risco se for obeso"],correct:1,
+   exp:"O cigarro contrai os vasos imediatamente, elevando a PA em 10–20 mmHg por 30 min após cada cigarro."},
+  {id:"m1b",module:"Módulo 1",moduleColor:C.red,icon:"❤️",
+   q:"Qual é o valor de pressão arterial considerado NORMAL para um adolescente saudável?",
+   opts:["180/100 mmHg","140/90 mmHg","120/80 mmHg","100/60 mmHg"],correct:2,
+   exp:"120/80 mmHg é o valor ideal. Acima de 130/80 já é considerado elevado — mesmo em adolescentes."},
+  {id:"m1c",module:"Módulo 1",moduleColor:C.red,icon:"❤️",
+   q:"Por que adolescentes com obesidade têm maior risco de hipertensão?",
+   opts:["Porque não praticam esportes","Porque o tecido adiposo libera substâncias que elevam a PA","Porque dormem tarde","Porque ficam muito no celular"],correct:1,
+   exp:"O tecido adiposo produz hormônios inflamatórios e ativa o sistema nervoso simpático, elevando diretamente a pressão arterial."},
+  // ── Módulo 2 ──────────────────────────────────────────────────────────────
+  {id:"m2a",module:"Módulo 2",moduleColor:C.amber,icon:"🧬",
+   q:"Se seu pai E sua mãe têm hipertensão, o que isso significa para você?",
+   opts:["Nada — apenas hábitos importam","Risco aumentado por herança genética","Zero risco se fizer exercícios","Risco só se for obeso"],correct:1,
    exp:"Pais hipertensos conferem peso genético 1.4× maior. Histórico bilateral aumenta muito o risco herdado."},
-  {id:3,module:"Módulo 3",moduleColor:C.green,icon:"🛡️",q:"Qual dieta foi criada especificamente para combater a hipertensão?",
+  {id:"m2b",module:"Módulo 2",moduleColor:C.amber,icon:"🧬",
+   q:"O que é a 'herança genética' no contexto da hipertensão?",
+   opts:["Dívidas da família","Tendência de desenvolver HAS transmitida pelos genes","Dinheiro herdado","Histórico escolar dos pais"],correct:1,
+   exp:"Genes que predispõem à HAS são transmitidos entre gerações. Conhecer o histórico familiar é o primeiro passo para a prevenção."},
+  {id:"m2c",module:"Módulo 2",moduleColor:C.amber,icon:"🧬",
+   q:"Além da genética, o que mais a família transmite que influencia a hipertensão?",
+   opts:["Trauma de infância","Hábitos alimentares e de vida aprendidos em casa","Tipo sanguíneo","Cor dos olhos"],correct:1,
+   exp:"Famílias compartilham ambiente, alimentação e hábitos. Esses comportamentos aprendidos têm tanto impacto quanto a genética."},
+  // ── Módulo 3 ──────────────────────────────────────────────────────────────
+  {id:"m3a",module:"Módulo 3",moduleColor:C.green,icon:"🛡️",
+   q:"Qual dieta foi criada especificamente para combater a hipertensão?",
    opts:["Dieta Keto","Dieta DASH","Dieta Paleolítica","Jejum Intermitente"],correct:1,
-   exp:"A dieta DASH (Dietary Approaches to Stop Hypertension) reduz a PA sistólica em até 11 mmHg. Rica em frutas, vegetais e pobre em sódio."},
-  {id:4,module:"Módulo 4",moduleColor:C.red,icon:"🔍",q:"Qual é o sintoma mais clássico de uma crise hipertensiva severa?",
+   exp:"A dieta DASH (Dietary Approaches to Stop Hypertension) reduz a PA em até 11 mmHg. Rica em frutas, vegetais e pobre em sódio."},
+  {id:"m3b",module:"Módulo 3",moduleColor:C.green,icon:"🛡️",
+   q:"Quantos minutos de exercício moderado por semana são recomendados para reduzir o risco de HAS?",
+   opts:["30 minutos","60 minutos","150 minutos","500 minutos"],correct:2,
+   exp:"A OMS recomenda 150 min/semana de atividade moderada — equivale a apenas 30 minutos, 5 dias por semana!"},
+  {id:"m3c",module:"Módulo 3",moduleColor:C.green,icon:"🛡️",
+   q:"Qual alimento protege ativamente contra a hipertensão por ser rico em potássio?",
+   opts:["Salsicha","Banana","Refrigerante diet","Macarrão instantâneo"],correct:1,
+   exp:"O potássio da banana relaxa os vasos e neutraliza parte do efeito do sódio. Banana diária = aliada do coração!"},
+  // ── Módulo 4 ──────────────────────────────────────────────────────────────
+  {id:"m4a",module:"Módulo 4",moduleColor:C.red,icon:"🔍",
+   q:"Qual é o sintoma mais clássico de uma crise hipertensiva severa?",
    opts:["Febre alta","Tosse seca intensa","Dor de cabeça forte na nuca","Coceira na pele"],correct:2,
    exp:"A cefaleia occipital (nuca) é o sintoma mais característico da hipertensão severa, especialmente ao acordar."},
-  {id:5,module:"Módulo 5",moduleColor:C.orange,icon:"⚠️",q:"Qual é a consequência mais grave da hipertensão não controlada no cérebro?",
+  {id:"m4b",module:"Módulo 4",moduleColor:C.red,icon:"🔍",
+   q:"Por que a hipertensão é chamada de 'assassina silenciosa'?",
+   opts:["Porque mata à noite","Porque não tem sintomas na maioria dos casos","Porque é discreta nas consultas","Porque só aparece em idosos"],correct:1,
+   exp:"Cerca de 75% dos hipertensos não sabem que têm a doença. Sem sintomas visíveis, a PA alta danifica órgãos silenciosamente por anos."},
+  {id:"m4c",module:"Módulo 4",moduleColor:C.red,icon:"🔍",
+   q:"Qual sintoma NÃO é associado à hipertensão severa?",
+   opts:["Dor de cabeça na nuca","Visão embaçada","Tontura","Febre acima de 39°C"],correct:3,
+   exp:"Febre não é sintoma de HAS. Os sinais de crise hipertensiva incluem cefaleia occipital, visão turva, tontura e sangramento nasal."},
+  // ── Módulo 5 ──────────────────────────────────────────────────────────────
+  {id:"m5a",module:"Módulo 5",moduleColor:C.orange,icon:"⚠️",
+   q:"Qual é a consequência mais grave da hipertensão não controlada no cérebro?",
    opts:["Dor de cabeça crônica","Perda de memória leve","AVC (derrame cerebral)","Alergia cerebral"],correct:2,
    exp:"O AVC é a consequência mais grave — a HAS é responsável por 70% dos AVCs no Brasil."},
-  {id:6,module:"Módulo 6",moduleColor:C.teal,icon:"🏥",q:"Onde você pode medir a pressão arterial GRATUITAMENTE no Brasil?",
+  {id:"m5b",module:"Módulo 5",moduleColor:C.orange,icon:"⚠️",
+   q:"Quantos AVCs no Brasil têm hipertensão como principal fator de risco?",
+   opts:["20%","45%","70%","95%"],correct:2,
+   exp:"70% dos AVCs têm HAS como principal causa. Controlar a PA sistólica em 10 mmHg reduz o risco em 41%."},
+  {id:"m5c",module:"Módulo 5",moduleColor:C.orange,icon:"⚠️",
+   q:"O que pode acontecer com os olhos de quem tem hipertensão severa sem controle?",
+   opts:["Mudança de cor dos olhos","Danos na retina podendo causar cegueira","Necessidade de óculos mais fortes","Olhos permanentemente avermelhados"],correct:1,
+   exp:"A retinopatia hipertensiva danifica os vasos da retina, podendo causar perda parcial ou total da visão. Uma das complicações mais graves da HAS."},
+  // ── Módulo 6 ──────────────────────────────────────────────────────────────
+  {id:"m6a",module:"Módulo 6",moduleColor:C.teal,icon:"🏥",
+   q:"Onde você pode medir a pressão arterial GRATUITAMENTE no Brasil?",
    opts:["Só em hospitais particulares","Na UBS (Unidade Básica de Saúde)","Apenas com receita médica","Só em laboratórios especializados"],correct:1,
-   exp:"As UBSs (postos de saúde do SUS) oferecem medição gratuita da PA em todo o Brasil — sem precisar de receita."},
+   exp:"As UBSs (postos de saúde do SUS) oferecem medição gratuita em todo o Brasil — sem precisar de receita."},
+  {id:"m6b",module:"Módulo 6",moduleColor:C.teal,icon:"🏥",
+   q:"Qual é o número correto para chamar o SAMU no Brasil?",
+   opts:["190","192","193","197"],correct:1,
+   exp:"192 é o número do SAMU. Funciona 24h, gratuitamente, em todo o Brasil. Salve agora no seu celular!"},
+  {id:"m6c",module:"Módulo 6",moduleColor:C.teal,icon:"🏥",
+   q:"Ao perceber que alguém está em crise hipertensiva, o que NÃO se deve fazer?",
+   opts:["Manter a pessoa deitada e calma","Ligar para o SAMU (192)","Dar os remédios prescritos se consciente","Dar aspirina para 'diluir o sangue'"],correct:3,
+   exp:"Aspirina não trata crise hipertensiva. O correto é manter calma, chamar o SAMU e dar apenas os remédios já prescritos para HAS."},
 ];
+
+// Sorteia 1 pergunta de cada módulo = 6 perguntas diferentes a cada jogo
+function pickFinalQuiz(){
+  const modules=["Módulo 1","Módulo 2","Módulo 3","Módulo 4","Módulo 5","Módulo 6"];
+  return modules.map(mod=>{
+    const pool=FINAL_QUIZ_BANK.filter(q=>q.module===mod);
+    return pool[Math.floor(Math.random()*pool.length)];
+  });
+}
 
 function QuizFinalIntro({onStart}){
   return(
@@ -1739,66 +2012,240 @@ function QuizFinal({onFinish}){
   );
 }
 
+function playVictorySound(){
+  try{
+    const ctx=new(window.AudioContext||window.webkitAudioContext)();
+    const play=()=>{
+    // Arpejo ascendente
+    [[523,0],[659,0.14],[784,0.28],[1047,0.42]].forEach(([f,d])=>{
+      const o=ctx.createOscillator(),g=ctx.createGain();
+      o.connect(g);g.connect(ctx.destination);
+      o.frequency.value=f;o.type="triangle";
+      const t=ctx.currentTime+d;
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.28,t+0.04);g.gain.linearRampToValueAtTime(0,t+0.28);
+      o.start(t);o.stop(t+0.32);
+    });
+    // Acorde final sustentado
+    [523,659,784,1047].forEach(f=>{
+      const o=ctx.createOscillator(),g=ctx.createGain();
+      o.connect(g);g.connect(ctx.destination);
+      o.frequency.value=f;o.type="sine";
+      const t=ctx.currentTime+0.65;
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.16,t+0.06);g.gain.linearRampToValueAtTime(0,t+1.1);
+      o.start(t);o.stop(t+1.2);
+    });
+    // Shimmer de estrelas (notas altas rápidas)
+    [1319,1568,2093,1568,1319].forEach((f,i)=>{
+      const o=ctx.createOscillator(),g=ctx.createGain();
+      o.connect(g);g.connect(ctx.destination);
+      o.frequency.value=f;o.type="sine";
+      const t=ctx.currentTime+1.9+i*0.09;
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.09,t+0.02);g.gain.linearRampToValueAtTime(0,t+0.12);
+      o.start(t);o.stop(t+0.15);
+    });
+    };
+    if(ctx.state==="suspended"){ctx.resume().then(play);}else{play();}
+  }catch(e){}
+}
+
+const SFX={
+  _ctx:null,
+  _get(){if(!this._ctx)this._ctx=new(window.AudioContext||window.webkitAudioContext)();return this._ctx;},
+  _play(fn){try{const ctx=this._get();if(ctx.state==="suspended"){ctx.resume().then(()=>fn(ctx));}else{fn(ctx);}}catch(e){}},
+  click(){this._play(ctx=>{
+    const o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);
+    o.type="sine";o.frequency.value=900;const t=ctx.currentTime;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.1,t+0.008);g.gain.linearRampToValueAtTime(0,t+0.07);
+    o.start(t);o.stop(t+0.08);
+  })},
+  correct(){this._play(ctx=>{
+    [[523,0],[659,0.1],[784,0.2]].forEach(([f,d])=>{
+      const o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);
+      o.type="triangle";o.frequency.value=f;const t=ctx.currentTime+d;
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.2,t+0.02);g.gain.linearRampToValueAtTime(0,t+0.2);
+      o.start(t);o.stop(t+0.22);
+    });
+  })},
+  wrong(){this._play(ctx=>{
+    [[220,0],[180,0.13]].forEach(([f,d])=>{
+      const o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);
+      o.type="sawtooth";o.frequency.value=f;const t=ctx.currentTime+d;
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.15,t+0.02);g.gain.linearRampToValueAtTime(0,t+0.18);
+      o.start(t);o.stop(t+0.2);
+    });
+  })},
+  levelUp(){this._play(ctx=>{
+    [[523,0],[659,0.12],[784,0.24],[1047,0.38]].forEach(([f,d])=>{
+      const o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);
+      o.type="triangle";o.frequency.value=f;const t=ctx.currentTime+d;
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.22,t+0.03);g.gain.linearRampToValueAtTime(0,t+0.22);
+      o.start(t);o.stop(t+0.25);
+    });
+  })},
+  combo(){this._play(ctx=>{
+    [[784,0],[1047,0.08],[1319,0.16]].forEach(([f,d])=>{
+      const o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);
+      o.type="sine";o.frequency.value=f;const t=ctx.currentTime+d;
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.18,t+0.02);g.gain.linearRampToValueAtTime(0,t+0.14);
+      o.start(t);o.stop(t+0.16);
+    });
+  })},
+};
+
+const CONFETTI_COLORS=["#ffd166","#00f5a0","#e51b3f","#00c9ff","#a855f7","#ff8c42","#f0f4ff","#ff4d6d"];
+
+function Confetti(){
+  const pieces=useRef(
+    Array.from({length:48},(_,i)=>({
+      id:i,
+      x:Math.random()*100,
+      color:CONFETTI_COLORS[i%CONFETTI_COLORS.length],
+      size:6+Math.random()*8,
+      delay:Math.random()*1.4,
+      dur:2.2+Math.random()*1.8,
+      shape:Math.random()>.5?"circle":"rect",
+      rotate:Math.random()*360,
+    }))
+  ).current;
+  return(
+    <div style={{position:"fixed",inset:0,zIndex:10,pointerEvents:"none",overflow:"hidden"}}>
+      {pieces.map(p=>(
+        <div key={p.id} style={{
+          position:"absolute",top:-20,left:`${p.x}%`,
+          width:p.size,height:p.size,
+          background:p.color,
+          borderRadius:p.shape==="circle"?"50%":"3px",
+          opacity:0,
+          animation:`confettiFall ${p.dur}s ${p.delay}s ease-in forwards`,
+          transform:`rotate(${p.rotate}deg)`,
+        }}/>
+      ))}
+    </div>
+  );
+}
+
+function TrophyAnim({phase}){
+  return(
+    <div style={{position:"relative",display:"inline-block",marginBottom:8}}>
+      {/* Raios em volta do troféu */}
+      {phase>=1&&[0,45,90,135,180,225,270,315].map(deg=>(
+        <div key={deg} style={{
+          position:"absolute",top:"50%",left:"50%",
+          width:phase>=2?70:40,height:3,
+          background:`linear-gradient(90deg,${C.yellow},transparent)`,
+          transformOrigin:"0 50%",
+          transform:`translate(0,-50%) rotate(${deg}deg)`,
+          opacity:phase>=2?0.5:0.25,
+          transition:"all .6s ease",
+          borderRadius:2,
+        }}/>
+      ))}
+      {/* Círculo de brilho */}
+      <div style={{
+        position:"absolute",top:"50%",left:"50%",
+        width:phase>=1?130:0,height:phase>=1?130:0,
+        borderRadius:"50%",
+        background:`radial-gradient(circle,${C.yellow}22,transparent 70%)`,
+        transform:"translate(-50%,-50%)",
+        transition:"all .5s ease",
+      }}/>
+      <div style={{
+        fontSize:90,
+        animation:phase===0?"":"trophyIn .7s cubic-bezier(.34,1.56,.64,1) forwards, trophyGlow 2s 0.7s ease infinite",
+        display:"block",position:"relative",zIndex:1,
+        opacity:phase===0?0:1,
+        lineHeight:1,
+      }}>🏆</div>
+    </div>
+  );
+}
+
 function VictoryScreen({totalScore,quizScore,quizAnswers,playerName,onRestart}){
   const [phase,setPhase]=useState(0);
+  const soundFired=useRef(false);
   useEffect(()=>{
-    const t1=setTimeout(()=>setPhase(1),600);
-    const t2=setTimeout(()=>setPhase(2),1400);
-    const t3=setTimeout(()=>setPhase(3),2200);
-    return()=>{clearTimeout(t1);clearTimeout(t2);clearTimeout(t3);};
+    const t0=setTimeout(()=>{setPhase(1);if(!soundFired.current){playVictorySound();soundFired.current=true;}},300);
+    const t1=setTimeout(()=>setPhase(2),1000);
+    const t2=setTimeout(()=>setPhase(3),1900);
+    const t3=setTimeout(()=>setPhase(4),2800);
+    return()=>{clearTimeout(t0);clearTimeout(t1);clearTimeout(t2);clearTimeout(t3);};
   },[]);
   const correct=quizAnswers.filter(a=>a.correct).length;
   const perfect=correct===FINAL_QUIZ.length;
   const title=perfect?"MESTRE DA SAÚDE":correct>=4?"GUARDIÃO CARDIOVASCULAR":correct>=2?"APRENDIZ CONSCIENTE":"INICIANTE DA SAÚDE";
   return(
-    <div style={{padding:"16px",display:"flex",flexDirection:"column",gap:18,animation:"fadeUp .4s ease"}}>
-      <div style={{textAlign:"center",background:`linear-gradient(135deg,${C.yellow}11,${C.green}11)`,border:`2px solid ${C.yellow}44`,borderRadius:20,padding:"32px 20px",boxShadow:`0 0 60px ${C.yellow}20`}}>
-        <div style={{fontSize:80,marginBottom:10,animation:"hb 1.2s ease infinite"}}>🏆</div>
-        <div style={{fontFamily:"Impact,sans-serif",fontSize:13,letterSpacing:4,color:C.yellow,marginBottom:8}}>PARABÉNS, {playerName.toUpperCase()}!</div>
-        <div style={{fontFamily:"Impact,sans-serif",fontSize:28,color:C.white,lineHeight:1.1,marginBottom:12}}>{title}</div>
-        <p style={{color:C.grayLt,fontSize:14,lineHeight:1.7}}>
-          Você completou o <strong style={{color:C.white}}>Pressão Quest</strong>!<br/>
-          Agora você tem o conhecimento para proteger sua saúde e ajudar sua família.
-        </p>
-      </div>
-      {phase>=1&&(
-        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12,animation:"popIn .4s ease"}}>
-          <div style={{background:C.card,border:`1px solid ${C.yellow}33`,borderRadius:16,padding:"18px 12px",textAlign:"center"}}>
-            <div style={{color:C.gray,fontSize:10,fontWeight:700,letterSpacing:2,marginBottom:6}}>PONTUAÇÃO TOTAL</div>
-            <div style={{fontFamily:"Impact,sans-serif",fontSize:44,color:C.yellow,lineHeight:1,filter:`drop-shadow(0 0 10px ${C.yellow})`}}><CountUp target={totalScore}/></div>
-            <div style={{color:C.gray,fontSize:12}}>6 módulos + quiz</div>
-          </div>
-          <div style={{background:C.card,border:`1px solid ${C.green}33`,borderRadius:16,padding:"18px 12px",textAlign:"center"}}>
-            <div style={{color:C.gray,fontSize:10,fontWeight:700,letterSpacing:2,marginBottom:6}}>QUIZ FINAL</div>
-            <div style={{fontFamily:"Impact,sans-serif",fontSize:44,color:C.green,lineHeight:1}}><CountUp target={correct}/><span style={{fontSize:22,color:C.gray}}>/{FINAL_QUIZ.length}</span></div>
-            <div style={{color:C.gray,fontSize:12}}>acertos</div>
-          </div>
-        </div>
-      )}
-      {phase>=2&&(
-        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:8,animation:"fadeUp .4s ease"}}>
-          {[["❤️","M1",C.red],["🧬","M2",C.amber],["🛡️","M3",C.green],["🔍","M4",C.red],["⚠️","M5",C.orange],["🏥","M6",C.teal]].map(([ic,lb,col])=>(
-            <div key={lb} style={{background:`${col}11`,border:`1px solid ${col}44`,borderRadius:12,padding:"12px 6px",textAlign:"center"}}>
-              <div style={{fontSize:24}}>{ic}</div>
-              <div style={{color:col,fontWeight:800,fontSize:12}}>{lb}</div>
-              <div style={{color:C.green,fontSize:16}}>✓</div>
-            </div>
+    <>
+      {phase>=1&&<Confetti/>}
+      <div style={{padding:"16px",display:"flex",flexDirection:"column",gap:18,animation:"fadeUp .4s ease",position:"relative",zIndex:2}}>
+
+        {/* Hero card */}
+        <div style={{textAlign:"center",background:`linear-gradient(160deg,${C.yellow}18,${C.green}10,${C.purple}10)`,border:`2px solid ${C.yellow}55`,borderRadius:24,padding:"36px 20px 28px",boxShadow:`0 0 80px ${C.yellow}25`,position:"relative",overflow:"hidden",animation:"celebPulse 2.5s ease infinite"}}>
+          {/* Estrelas decorativas */}
+          {phase>=1&&["⭐","✨","🌟","✨","⭐"].map((s,i)=>(
+            <span key={i} style={{position:"absolute",fontSize:18+i*4,opacity:.7,animation:`starPop .5s ${i*0.12}s cubic-bezier(.34,1.56,.64,1) forwards`,top:`${10+i*12}%`,left:i%2===0?`${5+i*5}%`:`${75-i*4}%`,display:"inline-block",transform:"scale(0)"}}>
+              {s}
+            </span>
           ))}
+          <TrophyAnim phase={phase}/>
+          {phase>=1&&(
+            <>
+              <div style={{fontFamily:"Impact,sans-serif",fontSize:12,letterSpacing:5,color:C.yellow,marginBottom:6,animation:"textReveal .5s .1s ease forwards",opacity:0}}>
+                PARABÉNS, {playerName.toUpperCase()}!
+              </div>
+              <div style={{fontFamily:"Impact,sans-serif",fontSize:30,color:C.white,lineHeight:1.1,marginBottom:10,animation:"textReveal .5s .25s ease forwards",opacity:0}}>
+                VOCÊ COMPLETOU<br/>O DESAFIO!
+              </div>
+              <div style={{fontFamily:"Impact,sans-serif",fontSize:16,color:C.yellow,letterSpacing:2,animation:"textReveal .5s .4s ease forwards",opacity:0}}>
+                {title}
+              </div>
+            </>
+          )}
         </div>
-      )}
-      {phase>=3&&(
-        <>
-          <div style={{background:C.surface,borderLeft:`4px solid ${C.teal}`,borderRadius:"0 14px 14px 0",padding:"14px 16px",animation:"fadeUp .4s ease"}}>
-            <div style={{color:C.teal,fontSize:13,fontWeight:800,marginBottom:6}}>💚 Sua missão agora</div>
-            <p style={{color:C.grayLt,fontSize:13,lineHeight:1.7,margin:0}}>
-              Compartilhe o que aprendeu, leve sua família ao posto de saúde e lembre: <strong style={{color:C.white}}>controlar a pressão é cuidar da vida</strong>.
-            </p>
+
+        {/* Pontuação */}
+        {phase>=2&&(
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12,animation:"popIn .45s ease"}}>
+            <div style={{background:C.card,border:`1px solid ${C.yellow}44`,borderRadius:16,padding:"18px 12px",textAlign:"center",boxShadow:`0 0 20px ${C.yellow}15`}}>
+              <div style={{color:C.gray,fontSize:10,fontWeight:700,letterSpacing:2,marginBottom:6}}>PONTUAÇÃO TOTAL</div>
+              <div style={{fontFamily:"Impact,sans-serif",fontSize:44,color:C.yellow,lineHeight:1,filter:`drop-shadow(0 0 10px ${C.yellow})`}}><CountUp target={totalScore}/></div>
+              <div style={{color:C.gray,fontSize:12}}>6 módulos + quiz</div>
+            </div>
+            <div style={{background:C.card,border:`1px solid ${C.green}44`,borderRadius:16,padding:"18px 12px",textAlign:"center",boxShadow:`0 0 20px ${C.green}15`}}>
+              <div style={{color:C.gray,fontSize:10,fontWeight:700,letterSpacing:2,marginBottom:6}}>QUIZ FINAL</div>
+              <div style={{fontFamily:"Impact,sans-serif",fontSize:44,color:C.green,lineHeight:1}}><CountUp target={correct}/><span style={{fontSize:22,color:C.gray}}>/{FINAL_QUIZ.length}</span></div>
+              <div style={{color:C.gray,fontSize:12}}>acertos</div>
+            </div>
           </div>
-          <Btn onClick={onRestart} color={C.red} outline size="lg" style={{width:"100%"}}>🔄 JOGAR NOVAMENTE</Btn>
-          <p style={{color:C.grayDk,fontSize:11,textAlign:"center"}}>⚕️ SBC 2020 · AHA Pediatric Hypertension · WHO Prevention Guidelines</p>
-        </>
-      )}
-    </div>
+        )}
+
+        {/* Módulos concluídos */}
+        {phase>=3&&(
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:8,animation:"fadeUp .4s ease"}}>
+            {[["❤️","M1",C.red],["🧬","M2",C.amber],["🛡️","M3",C.green],["🔍","M4",C.red],["⚠️","M5",C.orange],["🏥","M6",C.teal]].map(([ic,lb,col],i)=>(
+              <div key={lb} style={{background:`${col}15`,border:`1px solid ${col}55`,borderRadius:13,padding:"12px 6px",textAlign:"center",animation:`starPop .4s ${i*0.07}s ease forwards`,opacity:0}}>
+                <div style={{fontSize:26}}>{ic}</div>
+                <div style={{color:col,fontWeight:800,fontSize:11,marginTop:2}}>{lb}</div>
+                <div style={{color:C.green,fontSize:18,fontWeight:900}}>✓</div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* CTA final */}
+        {phase>=4&&(
+          <>
+            <div style={{background:C.surface,borderLeft:`4px solid ${C.teal}`,borderRadius:"0 14px 14px 0",padding:"14px 16px",animation:"fadeUp .4s ease"}}>
+              <div style={{color:C.teal,fontSize:13,fontWeight:800,marginBottom:6}}>💚 Sua missão agora</div>
+              <p style={{color:C.grayLt,fontSize:13,lineHeight:1.7,margin:0}}>
+                Compartilhe o que aprendeu, leve sua família ao posto de saúde e lembre: <strong style={{color:C.white}}>controlar a pressão é cuidar da vida</strong>.
+              </p>
+            </div>
+            <Btn onClick={onRestart} color={C.red} outline size="lg" style={{width:"100%"}}>🔄 JOGAR NOVAMENTE</Btn>
+            <p style={{color:C.grayDk,fontSize:11,textAlign:"center"}}>⚕️ SBC 2020 · AHA Pediatric Hypertension · WHO Prevention Guidelines</p>
+          </>
+        )}
+      </div>
+    </>
   );
 }
 
@@ -1807,6 +2254,7 @@ function VictoryScreen({totalScore,quizScore,quizAnswers,playerName,onRestart}){
 // ═══════════════════════════════════════════════════════════════════════════════
 export default function PressaoQuest(){
   const [screen,setScreen]=useState("home");
+  const [devMode,setDevMode]=useState(false);
   const [playerName,setPlayerName]=useState("Jogador");
   const [m1Answers,setM1Answers]=useState([]);
   const [m1Score,setM1Score]=useState(0);
@@ -1828,8 +2276,8 @@ export default function PressaoQuest(){
   const [quizScore,setQuizScore]=useState(0);
   const [quizAnswers,setQuizAnswers]=useState([]);
 
-  const totalScore=m1Score+calcExplorerScore(members.filter(m=>m.added),extraMembers.length)+m3Responses.filter(r=>r?.hit).reduce((s,r)=>s+(r?.total||0),0)+m4Score+m5Score+m6Score+quizScore;
-  const currentModule=["home","name"].includes(screen)?"1":["m2sel","m2detail","m2tree"].includes(screen)?"2":["m4intro","m4game","m4result"].includes(screen)?"4":["m5intro","m5game","m5result"].includes(screen)?"5":["m6intro","m6game"].includes(screen)?"6":["quizfinalintro","quizfinal","victory"].includes(screen)?"Quiz":"3";
+  const totalScore=m1Score+calcExplorerScore(members.filter(m=>m.visited),extraMembers.length)+m3Responses.filter(r=>r?.hit).reduce((s,r)=>s+(r?.total||0),0)+m4Score+m5Score+m6Score+quizScore;
+  const currentModule=["home","name","devpanel"].includes(screen)?"1":["m2sel","m2detail","m2tree"].includes(screen)?"2":["m4intro","m4game","m4result"].includes(screen)?"4":["m5intro","m5game","m5result"].includes(screen)?"5":["m6intro","m6game"].includes(screen)?"6":["quizfinalintro","quizfinal","victory"].includes(screen)?"Quiz":"3";
 
   // M1
   const finishM1=(ans)=>{
@@ -1843,10 +2291,10 @@ export default function PressaoQuest(){
   const removeExtra=(id)=>setExtraMembers(p=>p.filter(m=>m.id!==id));
   const startDetail=()=>{const q=members.filter(m=>m.added).map(m=>m.id);setDetailQueue(q);setDetailIdx(0);setScreen("m2detail");};
   const saveMember=(upd)=>{
-    setMembers(p=>p.map(m=>m.id===upd.id?{...m,...upd}:m));
-    const added=members.map(m=>m.id===upd.id?{...m,...upd}:m).filter(m=>m.added);
-    setM2InheritedRisk(calcInheritedRisk(added));
-    // Não avança automaticamente, permite editar outros membros
+    const updated=members.map(m=>m.id===upd.id?{...m,...upd}:m);
+    setMembers(updated);
+    setM2InheritedRisk(calcInheritedRisk(updated.filter(m=>m.visited)));
+    setScreen("m2sel");
   };
   const editMember=(id)=>{const idx=detailQueue.indexOf(id);if(idx>=0){setDetailIdx(idx);setScreen("m2detail");}else{const nq=[...detailQueue,id];setDetailQueue(nq);setDetailIdx(nq.length-1);setScreen("m2detail");}};
   const finishM2=()=>{setM3Responses([]);setM3ChalIdx(0);setM3UnlockedAllies([]);setM3Combo(0);setScreen("m3intro");};
@@ -1875,6 +2323,23 @@ export default function PressaoQuest(){
     setM4Score(0);setM4Perfect(false);setM5Score(0);setM6Score(0);setQuizScore(0);setQuizAnswers([]);
   };
 
+  const devJumpTo=(target)=>{
+    // Inicializa estado mínimo para cada módulo funcionar
+    setPlayerName("DEV");
+    if(["m1result"].includes(target)){setM1Score(40);setM1Risk(2);setM1Answers([]);}
+    if(["m2sel","m2detail","m2tree"].includes(target)){setM1Risk(2);}
+    if(["m3intro","m3challenge","m3result"].includes(target)){
+      setM1Risk(2);
+      if(target==="m3result"){setM3Responses(PREVENTION_CHALLENGES.map(()=>({hit:true,total:10,newAllies:[]})));setM3ChalIdx(0);}
+      else{setM3Responses([]);setM3ChalIdx(0);setM3UnlockedAllies([]);setM3Combo(0);}
+    }
+    if(target==="m4result"){setM4Score(80);setM4Perfect(true);}
+    if(target==="m5result"){setM5Score(60);}
+    if(["quizfinalintro","quizfinal"].includes(target)){}
+    if(target==="victory"){setQuizScore(50);setM1Score(40);setM4Score(80);setQuizAnswers([]);}
+    setScreen(target);
+  };
+
   const currentMemberDef=FAM_DEFS.find(f=>f.id===detailQueue[detailIdx]);
   const currentMember=members.find(m=>m.id===detailQueue[detailIdx]);
 
@@ -1886,14 +2351,15 @@ export default function PressaoQuest(){
       <style>{GLOBAL_CSS}</style>
       <ThreeBackground moduleColor={moduleColor}/>
 
-      {screen!=="home"&&<TopBar module={currentModule} score={totalScore} onBack={screen==="m3intro"||screen==="m2sel"||screen==="m1quiz"?undefined:undefined}/>}
+      {screen!=="home"&&screen!=="devpanel"&&<TopBar module={currentModule} score={totalScore} onBack={screen==="m3intro"||screen==="m2sel"||screen==="m1quiz"?undefined:undefined}/>}
 
       <div key={screen} style={{maxWidth:440,margin:"0 auto",position:"relative",zIndex:1,animation:"screenEnter .32s cubic-bezier(.4,0,.2,1)"}}>
-        {screen==="home"&&<M1Home onStart={()=>setScreen("name")} playerName={playerName}/>}
+        {screen==="home"&&<M1Home onStart={()=>setScreen("name")} playerName={playerName} onDevUnlock={()=>{setDevMode(true);setScreen("devpanel");}}/>}
+        {screen==="devpanel"&&<DevPanel onJump={devJumpTo} onClose={()=>setScreen("home")}/>}
         {screen==="name"&&<M1Name onConfirm={n=>{setPlayerName(n);setScreen("m1quiz");}}/>}
         {screen==="m1quiz"&&<M1Quiz questions={QUIZ_QUESTIONS} onFinish={finishM1}/>}
         {screen==="m1result"&&<M1Result answers={m1Answers} score={m1Score} risk={m1Risk} playerName={playerName} onNext={()=>setScreen("m2sel")}/>}
-        {screen==="m2sel"&&<M2Selector members={members} onToggle={toggleMember} onNext={startDetail} extraMembers={extraMembers} onAddExtra={addExtra} onRemoveExtra={removeExtra}/>}
+        {screen==="m2sel"&&<M2Selector members={members} onEdit={editMember} onFinish={()=>setScreen("m2tree")}/>}
         {screen==="m2detail"&&currentMember&&currentMemberDef&&<M2Detail member={currentMember} memberDef={currentMemberDef} onSave={saveMember} onBack={()=>setScreen("m2sel")} totalMembers={detailQueue.length} currentIdx={detailIdx} onNext={()=>setDetailIdx(i=>Math.min(i+1, detailQueue.length-1))} onPrev={()=>setDetailIdx(i=>Math.max(i-1, 0))} onFinish={()=>setScreen("m2tree")}/>}
         {screen==="m2tree"&&<M2Tree members={members} onEdit={editMember} onFinish={finishM2} playerRisk={m1Risk} extraMembers={extraMembers}/>}
         {screen==="m3intro"&&<M3Intro playerRisk={m1Risk} onStart={()=>setScreen("m3challenge")}/>}
@@ -1910,7 +2376,7 @@ export default function PressaoQuest(){
         )}
         {screen==="m3result"&&!showCompendium&&(
           <M3Result
-            responses={m3Responses} score={0} prevScore={m1Score+calcExplorerScore(members.filter(m=>m.added),extraMembers.length)}
+            responses={m3Responses} score={0} prevScore={m1Score+calcExplorerScore(members.filter(m=>m.visited),extraMembers.length)}
             playerName={playerName} familyRisk={m2InheritedRisk} personalRisk={m1Risk}
             unlockedAllies={m3UnlockedAllies} onRestart={restart}
             onCompendium={()=>setShowCompendium(true)} onNext={()=>setScreen("m4intro")}
