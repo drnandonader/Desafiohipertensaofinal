@@ -1061,7 +1061,7 @@ function M3Intro({playerRisk,onStart}){
       </div>
       <div style={{background:`${C.green}11`,border:`1px solid ${C.green}33`,borderRadius:16,padding:18}}>
         <div style={{color:C.green,fontSize:13,fontWeight:800,letterSpacing:2,marginBottom:10}}>⚔️ COMO FUNCIONA</div>
-        {[["✍️","Escreva com suas palavras","Cada pergunta tem uma caixa de texto livre — responda naturalmente."],["🔑","Palavras-chave desbloqueiam pontos","O sistema reconhece as respostas certas automaticamente."],["⚡","Combos multiplicam pontos","Palavras bônus valem mais. Acumule combos!"],["🤝","Desbloqueie Aliados","Mencione os aliados certos para ganhar cartas especiais."]].map(([ic,t,d])=>(
+        {[["🃏","Monte um plano com cartas","Escolha 1 ação, 1 frequência e 1 motivo. Sem precisar escrever."],["🎯","Cartas boas somam pontos","Quanto mais coerente o plano, maior a pontuação."],["⚡","Combos multiplicam pontos","Planos completos e fortes acumulam combo."],["🤝","Desbloqueie Aliados","Algumas cartas chamam aliados especiais para sua missão."]].map(([ic,t,d])=>(
           <div key={t} style={{display:"flex",gap:12,marginBottom:10,alignItems:"flex-start"}}>
             <span style={{fontSize:20,flexShrink:0,marginTop:1}}>{ic}</span>
             <div><div style={{color:C.white,fontWeight:700,fontSize:14}}>{t}</div><div style={{color:C.gray,fontSize:12,lineHeight:1.5}}>{d}</div></div>
@@ -1082,31 +1082,169 @@ function M3Intro({playerRisk,onStart}){
   );
 }
 
-// Challenge card com input livre
+const M3_PLAN_DECKS={
+  1:{
+    action:[
+      {label:"Caminhar, dançar ou jogar esporte",detail:"Movimento aeróbico no dia a dia",ok:true,bonus:true},
+      {label:"Fazer só alongamento sentado",detail:"Ajuda o corpo, mas não basta para pressão",ok:false},
+      {label:"Trocar toda atividade por descanso",detail:"Descanso é bom, sedentarismo não",ok:false},
+    ],
+    frequency:[
+      {label:"30 min por dia, 5 dias/semana",detail:"Meta simples e forte",ok:true,bonus:true},
+      {label:"1 vez por mês",detail:"Muito pouco para proteger vasos",ok:false},
+      {label:"Só quando lembrar",detail:"Sem rotina, efeito cai",ok:false},
+    ],
+    reason:[
+      {label:"Ajuda coração, vasos e controle de peso",detail:"Prevenção completa",ok:true,bonus:true},
+      {label:"Porque cansa menos que estudar",detail:"Motivo não conecta com saúde",ok:false},
+      {label:"Porque aumenta pressão para treinar melhor",detail:"Ideia perigosa",ok:false},
+    ],
+  },
+  2:{
+    action:[
+      {label:"Comer mais frutas, verduras e comida de verdade",detail:"Base alimentar protetora",ok:true,bonus:true},
+      {label:"Trocar água por refrigerante diet",detail:"Não resolve sódio nem hábito",ok:false},
+      {label:"Pular refeições para compensar",detail:"Pode piorar escolhas depois",ok:false},
+    ],
+    frequency:[
+      {label:"Na maioria das refeições",detail:"Rotina vence exceção",ok:true,bonus:true},
+      {label:"Só depois de passar mal",detail:"Prevenção vem antes",ok:false},
+      {label:"Uma semana por ano",detail:"Efeito não sustenta",ok:false},
+    ],
+    reason:[
+      {label:"Menos sódio e mais potássio protegem vasos",detail:"Conexão direta com pressão",ok:true,bonus:true},
+      {label:"Porque sal sempre dá energia",detail:"Sal em excesso aumenta risco",ok:false},
+      {label:"Porque ultraprocessado é sempre leve",detail:"Pode ter muito sódio escondido",ok:false},
+    ],
+  },
+  3:{
+    action:[
+      {label:"Criar rotina de sono e reduzir tela à noite",detail:"Sono mais estável",ok:true,bonus:true},
+      {label:"Virar noite para terminar tudo",detail:"Aumenta estresse fisiológico",ok:false},
+      {label:"Tomar energético para aguentar",detail:"Pode subir batimentos e pressão",ok:false},
+    ],
+    frequency:[
+      {label:"Todo dia de escola",detail:"Consistência ajuda corpo",ok:true,bonus:true},
+      {label:"Só no domingo à noite",detail:"Pouco para regular sono",ok:false},
+      {label:"Depois da meia-noite",detail:"Tarde demais para muita gente",ok:false},
+    ],
+    reason:[
+      {label:"Menos estresse ajuda o corpo a regular pressão",detail:"Cortisol menor, vasos mais tranquilos",ok:true,bonus:true},
+      {label:"Porque dormir pouco não muda nada",detail:"Sono ruim mexe com pressão",ok:false},
+      {label:"Porque ansiedade sempre passa sozinha",detail:"Às vezes precisa apoio e cuidado",ok:false},
+    ],
+  },
+  4:{
+    action:[
+      {label:"Evitar cigarro, álcool, energético e anabolizante",detail:"Vilões cardiovasculares",ok:true,bonus:true},
+      {label:"Usar estimulante para render mais",detail:"Pode acelerar coração e pressão",ok:false},
+      {label:"Fumar só quando estiver estressado",detail:"Cigarro contrai vasos",ok:false},
+    ],
+    frequency:[
+      {label:"Evitar sempre que possível",detail:"Proteção contínua",ok:true,bonus:true},
+      {label:"Só evitar antes de medir pressão",detail:"Risco acontece no dia a dia",ok:false},
+      {label:"Usar em semana de prova",detail:"Estresse + estimulante não combina",ok:false},
+    ],
+    reason:[
+      {label:"Essas substâncias podem contrair vasos e subir pressão",detail:"Explicação correta",ok:true,bonus:true},
+      {label:"Porque deixam a pressão mais saudável",detail:"Errado e perigoso",ok:false},
+      {label:"Porque só fazem mal em adultos",detail:"Adolescente também sofre efeito",ok:false},
+    ],
+  },
+  5:{
+    action:[
+      {label:"Chamar família, médico, nutricionista e professor",detail:"Rede de apoio real",ok:true,bonus:true},
+      {label:"Resolver tudo sozinho",detail:"Saúde precisa rede",ok:false},
+      {label:"Seguir dica aleatória da internet",detail:"Pode ter informação errada",ok:false},
+    ],
+    frequency:[
+      {label:"Quando surgir dúvida ou risco",detail:"Pedir ajuda cedo",ok:true,bonus:true},
+      {label:"Só em emergência grave",detail:"Prevenção precisa chegar antes",ok:false},
+      {label:"Nunca falar sobre isso",detail:"Silêncio atrasa cuidado",ok:false},
+    ],
+    reason:[
+      {label:"Apoio torna mudança mais fácil e segura",detail:"Ninguém cuida sozinho",ok:true,bonus:true},
+      {label:"Porque profissional complica tudo",detail:"Profissional orienta com segurança",ok:false},
+      {label:"Porque família não influencia hábitos",detail:"Casa influencia muito",ok:false},
+    ],
+  },
+  6:{
+    action:[
+      {label:"Medir pressão e anotar resultado",detail:"Monitoramento simples",ok:true,bonus:true},
+      {label:"Adivinhar pela dor de cabeça",detail:"Hipertensão pode não dar sintoma",ok:false},
+      {label:"Tomar remédio de outra pessoa",detail:"Perigoso sem orientação",ok:false},
+    ],
+    frequency:[
+      {label:"Pelo menos 1x por ano ou quando houver alerta",detail:"Acompanhamento preventivo",ok:true,bonus:true},
+      {label:"Só quando desmaiar",detail:"Tarde demais",ok:false},
+      {label:"Nunca, se estiver se sentindo bem",detail:"Pressão alta pode ser silenciosa",ok:false},
+    ],
+    reason:[
+      {label:"Medir descobre risco antes de virar problema",detail:"Diagnóstico depende de medida",ok:true,bonus:true},
+      {label:"Porque sintoma sempre avisa antes",detail:"Nem sempre avisa",ok:false},
+      {label:"Porque aparelho substitui consulta",detail:"Medição ajuda, consulta orienta",ok:false},
+    ],
+  },
+  7:{
+    action:[
+      {label:"Explicar em casa, escola ou redes com fonte confiável",detail:"Informação vira proteção",ok:true,bonus:true},
+      {label:"Assustar todo mundo com fake news",detail:"Medo não educa",ok:false},
+      {label:"Receitar remédio para amigos",detail:"Só profissional pode orientar remédio",ok:false},
+    ],
+    frequency:[
+      {label:"Quando aprender algo útil ou ver risco",detail:"Compartilhar no momento certo",ok:true,bonus:true},
+      {label:"Só depois de alguém passar mal",detail:"Prevenção chega antes",ok:false},
+      {label:"Nunca tocar no assunto",detail:"Silêncio mantém risco escondido",ok:false},
+    ],
+    reason:[
+      {label:"Conhecimento ajuda pessoas a medir e buscar cuidado",detail:"Educação salva tempo",ok:true,bonus:true},
+      {label:"Porque hipertensão é assunto só de idoso",detail:"Tema vale para família toda",ok:false},
+      {label:"Porque curtida importa mais que cuidado",detail:"Objetivo é saúde real",ok:false},
+    ],
+  },
+};
+
+const PLAN_GROUPS=[
+  {id:"action",title:"1. Ação",icon:"⚡"},
+  {id:"frequency",title:"2. Frequência",icon:"⏱️"},
+  {id:"reason",title:"3. Motivo",icon:"🧠"},
+];
+
+function getPlanDeck(challenge){
+  return M3_PLAN_DECKS[challenge.id]||M3_PLAN_DECKS[1];
+}
+
+// Challenge card com cartas de plano
 function M3Challenge({challenge,onSubmit,challengeIndex,totalChallenges,unlockedAllies,combo}){
-  const [text,setText]=useState("");const [submitted,setSubmitted]=useState(false);
+  const [selected,setSelected]=useState({});
+  const [submitted,setSubmitted]=useState(false);
   const [result,setResult]=useState(null);const [shake,setShake]=useState(false);
-  const [xp,setXp]=useState(null);const textareaRef=useRef(null);
+  const [miss,setMiss]=useState("");
+  const deck=getPlanDeck(challenge);
 
   const handleSubmit=()=>{
-    if(!text.trim()||submitted)return;
-    const found=checkKeywords(text,challenge.keywords);
-    const bonus=checkKeywords(text,challenge.bonusKeywords);
+    if(submitted)return;
+    const cards=PLAN_GROUPS.map(g=>selected[g.id]).filter(Boolean);
+    if(cards.length<PLAN_GROUPS.length){setMiss("Escolha 1 carta de cada linha para montar seu plano.");SFX.wrong();setShake(true);setTimeout(()=>setShake(false),600);return;}
+    const correctCards=cards.filter(c=>c.ok);
+    const bonusCards=cards.filter(c=>c.bonus);
+    const hit=correctCards.length>=2;
+    if(!hit){setMiss("Plano fraco. Troque cartas até ter pelo menos 2 escolhas que protegem a pressão.");SFX.wrong();setShake(true);setTimeout(()=>setShake(false),600);return;}
+    const text=`Eu faria: ${selected.action.label}. Frequência: ${selected.frequency.label}. Motivo: ${selected.reason.label}.`;
+    const found=correctCards.map(c=>c.label);
+    const bonus=bonusCards.length===PLAN_GROUPS.length?bonusCards.map(c=>c.label):[];
     const newAllies=checkAllies(text);
-    const hit=found.length>=challenge.minKeywords;
-    if(!hit){SFX.wrong();setShake(true);setTimeout(()=>setShake(false),600);return;}
-    const basePoints=hit?challenge.points:0;
+    const basePoints=Math.round(challenge.points*(correctCards.length/PLAN_GROUPS.length));
     const bonusPoints=bonus.length>0?challenge.bonusPoints:0;
     const comboMultiplier=combo>=3?1.5:combo>=2?1.25:1;
     const total=Math.round((basePoints+bonusPoints)*comboMultiplier);
-    setResult({hit,found,bonus,newAllies,total,basePoints,bonusPoints,comboMultiplier});
+    setResult({hit,found,bonus,newAllies,total,basePoints,bonusPoints,comboMultiplier,text,cards,correctCount:correctCards.length});
     if(comboMultiplier>=1.5)SFX.combo();else SFX.correct();
     setSubmitted(true);
-    setXp(total);
+    setMiss("");
   };
 
-  const wordCount=text.trim().split(/\s+/).filter(Boolean).length;
-  const charCount=text.length;
+  const complete=PLAN_GROUPS.every(g=>selected[g.id]);
 
   return(
     <div style={{padding:"16px",display:"flex",flexDirection:"column",gap:14,animation:"slideIn .35s ease"}}>
@@ -1137,23 +1275,47 @@ function M3Challenge({challenge,onSubmit,challengeIndex,totalChallenges,unlocked
         <p style={{color:C.gray,fontSize:13,margin:0,lineHeight:1.5}}>{challenge.subtitle}</p>
       </div>
 
-      {/* Text input */}
+      {/* Plan cards */}
       {!submitted?(
         <div style={{animation:shake?"shake .5s ease":"none"}}>
-          <div style={{color:C.gray,fontSize:12,marginBottom:8,display:"flex",justifyContent:"space-between"}}>
-            <span>✍️ Escreva sua resposta (mínimo 3 palavras)</span>
-            <span style={{color:wordCount>=3?C.green:C.grayDk}}>{wordCount} pal.</span>
+          <div style={{color:C.gray,fontSize:12,marginBottom:10,display:"flex",justifyContent:"space-between",gap:10}}>
+            <span>Monte seu plano: 1 ação + 1 frequência + 1 motivo</span>
+            <span style={{color:complete?C.green:C.grayDk}}>{Object.keys(selected).length}/3 cartas</span>
           </div>
-          <textarea value={text} onChange={e=>setText(e.target.value)} ref={textareaRef}
-            placeholder={challenge.hint}
-            rows={4} style={{width:"100%",padding:"13px 15px",background:C.surface,border:`2px solid ${text.length>10?challenge.categoryColor+"55":C.borderHi}`,borderRadius:14,color:C.white,fontSize:15,lineHeight:1.6,resize:"vertical",outline:"none",fontFamily:"inherit",boxShadow:text.length>10?`0 0 16px ${challenge.categoryColor}22`:"none"}}
-            onFocus={e=>e.target.style.borderColor=challenge.categoryColor+"88"} onBlur={e=>e.target.style.borderColor=text.length>10?challenge.categoryColor+"55":C.borderHi}/>
+          <div style={{display:"flex",flexDirection:"column",gap:12}}>
+            {PLAN_GROUPS.map(group=>(
+              <div key={group.id} style={{background:C.surface,border:`1px solid ${challenge.categoryColor}22`,borderRadius:14,padding:12}}>
+                <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:9}}>
+                  <span style={{fontSize:17}}>{group.icon}</span>
+                  <span style={{color:challenge.categoryColor,fontWeight:900,fontSize:12,letterSpacing:1.5}}>{group.title}</span>
+                </div>
+                <div style={{display:"flex",flexDirection:"column",gap:8}}>
+                  {deck[group.id].map(card=>{
+                    const isSelected=selected[group.id]?.label===card.label;
+                    return(
+                      <button key={card.label} onClick={()=>{SFX.click();setSelected(p=>({...p,[group.id]:card}));setMiss("");}}
+                        style={{width:"100%",display:"flex",alignItems:"flex-start",gap:10,padding:"10px 11px",background:isSelected?`${challenge.categoryColor}22`:C.card,border:`2px solid ${isSelected?challenge.categoryColor:C.border}`,borderRadius:12,textAlign:"left",boxShadow:isSelected?`0 0 14px ${challenge.categoryColor}33`:"none"}}>
+                        <span style={{width:24,height:24,borderRadius:7,background:isSelected?challenge.categoryColor:`${challenge.categoryColor}18`,border:`1px solid ${challenge.categoryColor}66`,color:isSelected?"#000":challenge.categoryColor,display:"flex",alignItems:"center",justifyContent:"center",fontWeight:900,flexShrink:0}}>
+                          {isSelected?"✓":"+"}
+                        </span>
+                        <span>
+                          <span style={{display:"block",color:isSelected?C.white:C.grayLt,fontSize:13,fontWeight:800,lineHeight:1.35}}>{card.label}</span>
+                          <span style={{display:"block",color:C.gray,fontSize:11,lineHeight:1.35,marginTop:2}}>{card.detail}</span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+          {miss&&<div style={{marginTop:10,background:`${C.red}12`,border:`1px solid ${C.red}44`,borderRadius:10,padding:"8px 10px",color:C.red,fontSize:12,fontWeight:800}}>{miss}</div>}
           <div style={{display:"flex",gap:10,marginTop:10,alignItems:"center"}}>
             <div style={{flex:1,height:4,background:C.border,borderRadius:99,overflow:"hidden"}}>
-              <div style={{width:`${Math.min(100,(wordCount/8)*100)}%`,height:"100%",background:wordCount>=3?challenge.categoryColor:C.grayDk,borderRadius:99,transition:"width .3s"}}/>
+              <div style={{width:`${(Object.keys(selected).length/3)*100}%`,height:"100%",background:complete?challenge.categoryColor:C.grayDk,borderRadius:99,transition:"width .3s"}}/>
             </div>
-            <Btn onClick={handleSubmit} disabled={wordCount<2} color={challenge.categoryColor} size="lg" style={{color:"#000",minWidth:120}}>
-              ENVIAR ⚡
+            <Btn onClick={handleSubmit} disabled={!complete} color={challenge.categoryColor} size="lg" style={{color:"#000",minWidth:140}}>
+              MONTAR ⚡
             </Btn>
           </div>
         </div>
@@ -1170,9 +1332,11 @@ function M3Challenge({challenge,onSubmit,challengeIndex,totalChallenges,unlocked
                   {result.found.map(kw=>(
                     <span key={kw} style={{background:`${C.green}22`,color:C.green,border:`1px solid ${C.green}55`,borderRadius:20,padding:"3px 10px",fontSize:12,fontWeight:700,animation:"popIn .3s ease"}}>✓ {kw}</span>
                   ))}
-                  {result.bonus.map(kw=>(
-                    <span key={kw} style={{background:`${C.yellow}22`,color:C.yellow,border:`1px solid ${C.yellow}55`,borderRadius:20,padding:"3px 10px",fontSize:12,fontWeight:700,animation:"popIn .3s ease"}}>⭐ {kw}</span>
-                  ))}
+                  {result.bonus.length>0&&<span style={{background:`${C.yellow}22`,color:C.yellow,border:`1px solid ${C.yellow}55`,borderRadius:20,padding:"3px 10px",fontSize:12,fontWeight:700,animation:"popIn .3s ease"}}>⭐ plano perfeito</span>}
+                </div>
+                <div style={{background:C.surface,borderRadius:10,padding:"10px 12px",marginBottom:10}}>
+                  <div style={{color:C.gray,fontSize:11,fontWeight:800,letterSpacing:1,marginBottom:5}}>SEU PLANO</div>
+                  <p style={{color:C.grayLt,fontSize:13,lineHeight:1.6,margin:0}}>{result.text}</p>
                 </div>
                 <div style={{display:"flex",gap:10,flexWrap:"wrap",marginBottom:10}}>
                   <div style={{color:C.grayLt,fontSize:13}}>Base: <strong style={{color:C.white}}>+{result.basePoints}</strong></div>
@@ -1198,7 +1362,7 @@ function M3Challenge({challenge,onSubmit,challengeIndex,totalChallenges,unlocked
           <div style={{background:C.surface,borderLeft:`4px solid ${challenge.categoryColor}`,borderRadius:"0 12px 12px 0",padding:"12px 14px"}}>
             <p style={{color:C.grayLt,fontSize:13,lineHeight:1.7,margin:0}}>{challenge.tip}</p>
           </div>
-          <Btn onClick={()=>onSubmit({text,found:result?.found||[],bonus:result?.bonus||[],newAllies:result?.newAllies||[],total:result?.total||0,hit:result?.hit||false})}
+          <Btn onClick={()=>onSubmit({text:result?.text||"",found:result?.found||[],bonus:result?.bonus||[],newAllies:result?.newAllies||[],total:result?.total||0,hit:result?.hit||false})}
             color={challenge.categoryColor} size="lg" style={{width:"100%",color:"#000"}}>
             {challengeIndex<totalChallenges-1?"PRÓXIMA PERGUNTA →":"🏁 FINALIZAR MÓDULO 3"}
           </Btn>
@@ -1219,11 +1383,11 @@ function M3Compendium({responses,onBack}){
 
       {/* Palavras encontradas */}
       <div style={{background:C.surface,border:`1px solid ${C.green}33`,borderRadius:14,padding:16}}>
-        <div style={{color:C.green,fontSize:12,fontWeight:800,letterSpacing:2,marginBottom:10}}>🔑 PALAVRAS-CHAVE ENCONTRADAS ({allFound.length})</div>
+        <div style={{color:C.green,fontSize:12,fontWeight:800,letterSpacing:2,marginBottom:10}}>🃏 CARTAS-CHAVE ESCOLHIDAS ({allFound.length})</div>
         <div style={{display:"flex",flexWrap:"wrap",gap:7}}>
           {allFound.length>0?allFound.map(kw=>(
             <span key={kw} style={{background:`${C.green}22`,color:C.green,border:`1px solid ${C.green}44`,borderRadius:20,padding:"3px 10px",fontSize:12,fontWeight:700}}>{kw}</span>
-          )):<span style={{color:C.grayDk,fontSize:13}}>Nenhuma palavra-chave registrada.</span>}
+          )):<span style={{color:C.grayDk,fontSize:13}}>Nenhuma carta-chave registrada.</span>}
         </div>
       </div>
 
@@ -2432,34 +2596,125 @@ const CAT_TIPS={
   "🩺 Saúde":{good:"Você cuida da sua saúde! 🩺",tip:"Medir pressão pelo menos 1x/ano é essencial — a hipertensão não dói, mas faz estrago silenciosamente."},
 };
 
-function ReportScreen({playerName,m1Answers,m1Questions,m1Risk,m1Score,quizAnswers,finalQuiz,totalScore,onBack}){
-  const prof=getRiskProfile(m1Risk||0);
-  const riskColor=m1Risk>50?C.red:m1Risk>30?C.orange:m1Risk>15?C.yellow:C.green;
+const MODULE_REPORT={
+  "Módulo 1":{name:"Risco e hábitos",color:C.red,tip:"Você entendeu como rotina, sal, sono, tela, peso e saúde preventiva mexem com a pressão."},
+  "Módulo 2":{name:"Família e genética",color:C.amber,tip:"Histórico familiar não é sentença. É aviso para medir mais cedo e cuidar melhor."},
+  "Módulo 3":{name:"Prevenção",color:C.green,tip:"Prevenção funciona quando vira rotina pequena: movimento, comida menos salgada, sono e apoio."},
+  "Módulo 4":{name:"Sintomas e alerta",color:C.red,tip:"Hipertensão pode ficar silenciosa. Sintoma grave junto com pressão alta pede ajuda rápida."},
+  "Módulo 5":{name:"Consequências",color:C.orange,tip:"Pressão alta sem controle pode afetar cérebro, coração, rins e olhos. Controle cedo muda futuro."},
+  "Módulo 6":{name:"Ação familiar",color:C.teal,tip:"Informação boa vira cuidado quando chega em casa: medir pressão, conversar e buscar UBS."},
+};
 
-  // Agrupa M1 por categoria e calcula risco por cat
+const CATEGORY_ACTIONS={
+  "🍔 Alimentação":"Escolha 1 lanche da semana para trocar por fruta, iogurte, sanduíche simples ou comida de verdade.",
+  "🧂 Sal":"Antes de colocar sal, prove. Em casa, teste alho, limão, cebola e ervas no lugar de tempero pronto.",
+  "🏃 Exercício":"Marque 30 minutos de movimento em 3 dias da semana. Caminhada, dança, bike ou esporte contam.",
+  "😴 Sono":"Escolha um horário para largar celular 30 minutos antes de dormir em dias de escola.",
+  "📱 Tela":"A cada 1 hora sentado, levante por 3 minutos. Parece pouco, mas quebra sedentarismo.",
+  "😤 Estresse":"Quando bater ansiedade, faça 5 respirações lentas ou fale com alguém de confiança antes de guardar tudo.",
+  "⚖️ Peso":"Foque em rotina, não em culpa: água, movimento e comida de verdade na maioria dos dias.",
+  "🧬 Família":"Pergunte em casa quem tem pressão alta, AVC, infarto, diabetes ou usa remédio contínuo.",
+  "🥤 Bebidas":"Troque refrigerante ou energético por água em pelo menos uma refeição por dia.",
+  "🩺 Saúde":"Descubra onde medir pressão perto de casa: UBS, farmácia ou ação de saúde da escola.",
+};
+
+function pct(n,max){return max>0?Math.max(0,Math.min(100,Math.round((n/max)*100))):0;}
+function levelColor(v){return v>=80?C.green:v>=60?C.teal:v>=40?C.yellow:v>=25?C.orange:C.red;}
+function levelLabel(v){return v>=85?"muito forte":v>=70?"forte":v>=50?"em construção":v>=30?"precisa treinar":"ponto crítico";}
+
+function buildSmartReport({m1Answers,m1Questions,m1Risk,quizAnswers,finalQuiz,m3Responses,m4Score,m4Perfect,m5Score,m6Score}){
   const catMap={};
   (m1Questions||[]).forEach((q,i)=>{
     if(!catMap[q.cat])catMap[q.cat]=[];
     catMap[q.cat].push({q,ans:m1Answers?.[i]});
   });
   const catRisk=Object.entries(catMap).map(([cat,items])=>{
-    const tot=items.reduce((s,{ans})=>s+(ans?.risk||0),0);
-    const mx=items.reduce((s,{q})=>s+Math.max(...q.opts.map(o=>o.risk)),0);
-    return{cat,pct:mx>0?Math.round((tot/mx)*100):0,items};
-  }).sort((a,b)=>b.pct-a.pct);
+    const totalRisk=items.reduce((s,{ans})=>s+(ans?.risk||0),0);
+    const maxRisk=items.reduce((s,{q})=>s+Math.max(...q.opts.map(o=>o.risk)),0);
+    const avgChoice=items.length?items.reduce((s,{ans})=>s+(ans?.risk||0),0)/items.length:0;
+    return{cat,score:100-pct(totalRisk,maxRisk),riskPct:pct(totalRisk,maxRisk),avgChoice,items};
+  }).sort((a,b)=>a.score-b.score);
 
-  // Quiz final
   const quizResults=(quizAnswers||[]).map(a=>{
     const q=finalQuiz?.[a.qi];
     return{...a,question:q,chosen:q?.opts?.[a.sel],correctText:q?.opts?.[q?.correct]};
   });
   const quizCorrect=quizResults.filter(r=>r.correct).length;
+  const quizTotal=finalQuiz?.length||0;
+  const quizPct=pct(quizCorrect,quizTotal||1);
+  const moduleStats=Object.entries(MODULE_REPORT).map(([module,meta])=>{
+    const qs=quizResults.filter(r=>r.question?.module===module);
+    const correct=qs.filter(r=>r.correct).length;
+    const value=qs.length?pct(correct,qs.length):0;
+    return{module,...meta,correct,total:qs.length,value,questions:qs};
+  });
+
+  const preventionHits=(m3Responses||[]).filter(r=>r?.hit).length;
+  const preventionPoints=(m3Responses||[]).reduce((s,r)=>s+(r?.total||0),0);
+  const preventionMax=PREVENTION_CHALLENGES.reduce((s,ch)=>s+ch.points+ch.bonusPoints,0);
+  const preventionPct=pct(preventionPoints,preventionMax);
+  const foundKeywords=[...new Set((m3Responses||[]).flatMap(r=>[...(r?.found||[]),...(r?.bonus||[])]))];
+  const allies=[...new Set((m3Responses||[]).flatMap(r=>r?.newAllies||[]))];
+  const symptomPct=pct(m4Score||0,80);
+  const consequencePct=pct(m5Score||0,60);
+  const actionPct=pct(m6Score||0,M6_ACTIONS.length*15);
+  const habitScore=100-(m1Risk||0);
+  const smartScore=Math.round(
+    habitScore*.30+
+    quizPct*.25+
+    preventionPct*.20+
+    symptomPct*.10+
+    consequencePct*.10+
+    actionPct*.05
+  );
+
+  const domains=[
+    {id:"habits",label:"Hábitos de risco",value:habitScore,color:levelColor(habitScore),note:`Risco pessoal estimado: ${m1Risk||0}%`},
+    {id:"knowledge",label:"Conhecimento geral",value:quizPct,color:levelColor(quizPct),note:`Quiz final: ${quizCorrect}/${quizTotal||0}`},
+    {id:"prevention",label:"Prevenção prática",value:preventionPct,color:levelColor(preventionPct),note:`${preventionHits}/${PREVENTION_CHALLENGES.length} respostas abertas completas`},
+    {id:"symptoms",label:"Sinais de alerta",value:symptomPct,color:levelColor(symptomPct),note:m4Perfect?"Caçada perfeita":"Reconhecimento de sintomas severos"},
+    {id:"consequences",label:"Decisão em crise",value:consequencePct,color:levelColor(consequencePct),note:`Dano evitado: ${Math.max(0,m5Score||0)}/60 pts`},
+    {id:"action",label:"Ação familiar",value:actionPct,color:levelColor(actionPct),note:`Compromissos assumidos: ${Math.round((m6Score||0)/15)}/${M6_ACTIONS.length}`},
+  ];
+
+  const strengths=[
+    ...catRisk.filter(c=>c.score>=80).slice(-3).map(c=>({title:c.cat,body:CAT_TIPS[c.cat]?.good||"Bom desempenho nesse tema.",color:C.green})),
+    ...moduleStats.filter(m=>m.value===100&&m.total>0).map(m=>({title:m.name,body:m.tip,color:m.color})),
+    ...(preventionPct>=75?[{title:"Prevenção prática",body:`Você escolheu ${foundKeywords.length} cartas-chave e conectou prevenção com vida real.`,color:C.green}]:[]),
+    ...(actionPct>=80?[{title:"Influência positiva",body:"Você saiu do jogo com plano para ajudar família, não só com pontos.",color:C.teal}]:[]),
+  ].slice(0,5);
+
+  const weakCats=catRisk.filter(c=>c.riskPct>=25).slice(0,4);
+  const weakModules=moduleStats.filter(m=>m.value<100&&m.total>0).slice(0,3);
+  const weaknesses=[
+    ...weakCats.map(c=>({title:c.cat,body:CAT_TIPS[c.cat]?.tip||"Tema merece atenção.",action:CATEGORY_ACTIONS[c.cat]||"Escolha um hábito pequeno para mudar esta semana.",color:c.riskPct>=60?C.red:c.riskPct>=35?C.orange:C.yellow,value:c.riskPct})),
+    ...weakModules.map(m=>({title:m.name,body:m.tip,action:"Revise explicação do quiz final e tente explicar para alguém em voz alta.",color:m.color,value:100-m.value})),
+    ...(preventionPct<60?[{title:"Prevenção em palavras próprias",body:"Suas respostas abertas ainda podem ficar mais completas.",action:"Use fórmula simples: hábito + frequência + motivo. Ex.: caminhar 30 min, 5 dias, porque ajuda vasos e coração.",color:C.yellow,value:100-preventionPct}]:[]),
+    ...(symptomPct<60?[{title:"Sintomas de alerta",body:"Confundir sintoma grave com sinal comum pode atrasar ajuda.",action:"Guarde tríade de alerta: dor forte, falta de ar, confusão/fraqueza ou visão alterada = buscar ajuda.",color:C.red,value:100-symptomPct}]:[]),
+  ].sort((a,b)=>(b.value||0)-(a.value||0)).slice(0,6);
+
+  const profile=smartScore>=85
+    ?{title:"Leitor de sinais do coração",text:"Você juntou conhecimento, atitude e prevenção. Seu desafio agora é manter rotina e puxar sua família junto.",color:C.green}
+    :smartScore>=70
+    ?{title:"Guardião em evolução",text:"Você pegou bem a lógica da hipertensão. Alguns pontos ainda pedem treino, mas sua base está forte.",color:C.teal}
+    :smartScore>=50
+    ?{title:"Aprendiz consciente",text:"Você entendeu partes importantes, mas ainda tem buracos que podem confundir decisões na vida real.",color:C.yellow}
+    :{title:"Começo de jornada",text:"Você começou. Agora precisa transformar informação solta em escolhas práticas e repetidas.",color:C.orange};
+
+  return{catRisk,quizResults,quizCorrect,quizTotal,quizPct,moduleStats,preventionPct,preventionHits,preventionPoints,foundKeywords,allies,symptomPct,consequencePct,actionPct,smartScore,domains,strengths,weaknesses,profile};
+}
+
+function ReportScreen({playerName,m1Answers,m1Questions,m1Risk,m1Score,quizAnswers,finalQuiz,totalScore,m3Responses,m4Score,m4Perfect,m5Score,m6Score,onBack}){
+  const prof=getRiskProfile(m1Risk||0);
+  const riskColor=m1Risk>50?C.red:m1Risk>30?C.orange:m1Risk>15?C.yellow:C.green;
+  const analysis=buildSmartReport({m1Answers,m1Questions,m1Risk,quizAnswers,finalQuiz,m3Responses,m4Score,m4Perfect,m5Score,m6Score});
+  const {catRisk,quizResults,quizCorrect,quizTotal,domains,strengths,weaknesses,profile,smartScore,moduleStats,preventionHits,foundKeywords,allies}=analysis;
 
   const CONCLUSION=[
     {emoji:"❤️",title:"O que é hipertensão?",text:"É quando a pressão do sangue nas artérias fica alta de forma constante — tipo o coração trabalhando no limite o tempo todo. Parece nada no começo, mas a longo prazo danifica coração, rins, olhos e cérebro."},
     {emoji:"🤫",title:"Por que é 'assassina silenciosa'?",text:"Porque geralmente NÃO DÓI. A maioria das pessoas não sabe que tem pressão alta até acontecer algo sério, tipo um AVC ou infarto. Por isso medir a pressão periodicamente é tão importante!"},
-    {emoji:"🧬",title:"Adolescente também pode ter?",text:"SIM! Cerca de 1 em cada 10 adolescentes tem pressão elevada sem saber. Obesidade, sal em excesso, estresse e sedentarismo são as principais causas na galera jovem."},
-    {emoji:"🔄",title:"A boa notícia",text:"Diferente de adultos, adolescentes geralmente conseguem reverter a hipertensão só com mudança de estilo de vida — sem remédio! Menos sódio, mais movimento, sono de qualidade e reduzir estresse já fazem diferença enorme."},
+    {emoji:"🧬",title:"Por que aprender isso jovem?",text:"Porque hipertensão é assunto de família, bairro e futuro. Você pode reconhecer risco em adultos ao seu redor e também criar hábitos que protegem seu coração por décadas."},
+    {emoji:"🔄",title:"A boa notícia",text:"Muita coisa muda com atitudes simples: menos sódio, mais movimento, sono melhor, menos energético/refrigerante e medição regular. Pequeno no dia. Gigante no futuro."},
     {emoji:"📏",title:"Como medir?",text:"Na UBS (postinho), farmácias e em ações de saúde na escola — de graça! O ideal é medir pelo menos 1x por ano. 5 minutinhos que podem salvar sua vida."},
     {emoji:"🚀",title:"Seu próximo passo",text:"Compartilha o que aprendeu com sua família! Convida seus pais pra medir a pressão. Isso pode salvar uma vida — talvez a deles. E continue cuidando dos seus hábitos: você tem a chance de mudar a história da sua família! 💚"},
   ];
@@ -2473,7 +2728,7 @@ function ReportScreen({playerName,m1Answers,m1Questions,m1Risk,m1Score,quizAnswe
         <div style={{fontFamily:"Impact,sans-serif",fontSize:26,letterSpacing:3,color:C.yellow,lineHeight:1.1}}>SEU RELATÓRIO</div>
         <div style={{fontFamily:"Impact,sans-serif",fontSize:14,color:C.white,letterSpacing:2,marginTop:4}}>DE SAÚDE CARDIOVASCULAR</div>
         <p style={{color:C.grayLt,fontSize:14,marginTop:10,marginBottom:0}}>
-          Ei, <strong style={{color:C.white}}>{playerName}</strong>! Aqui tá tudo que você viu no jogo — com as respostas, dicas e um resumão sobre hipertensão 👀
+          Ei, <strong style={{color:C.white}}>{playerName}</strong>! Seu relatório analisa escolhas, respostas e decisões do desafio. Sem sermão: só mapa claro do que você já manda bem e do que vale treinar.
         </p>
       </div>
 
@@ -2481,8 +2736,8 @@ function ReportScreen({playerName,m1Answers,m1Questions,m1Risk,m1Score,quizAnswe
       <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:10}}>
         {[
           {label:"RISCO HAS",val:`${m1Risk||0}%`,sub:"pessoal",color:riskColor},
-          {label:"PONTUAÇÃO",val:totalScore,sub:"total",color:C.yellow},
-          {label:"QUIZ FINAL",val:`${quizCorrect}/${finalQuiz?.length||0}`,sub:"acertos",color:C.green},
+          {label:"ÍNDICE SMART",val:`${smartScore}%`,sub:"análise",color:profile.color},
+          {label:"QUIZ FINAL",val:`${quizCorrect}/${quizTotal||0}`,sub:"acertos",color:C.green},
         ].map(({label,val,sub,color})=>(
           <div key={label} style={{background:C.card,border:`1px solid ${color}44`,borderRadius:14,padding:"14px 8px",textAlign:"center"}}>
             <div style={{color:C.gray,fontSize:9,fontWeight:700,letterSpacing:1.5,marginBottom:4}}>{label}</div>
@@ -2490,6 +2745,29 @@ function ReportScreen({playerName,m1Answers,m1Questions,m1Risk,m1Score,quizAnswe
             <div style={{color:C.gray,fontSize:10,marginTop:2}}>{sub}</div>
           </div>
         ))}
+      </div>
+
+      {/* Perfil inteligente */}
+      <div style={{background:`${profile.color}12`,border:`1px solid ${profile.color}44`,borderRadius:16,padding:16}}>
+        <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:12}}>
+          <span style={{fontSize:34,flexShrink:0}}>🧭</span>
+          <div>
+            <div style={{fontFamily:"Impact,sans-serif",fontSize:17,color:profile.color,letterSpacing:2}}>{profile.title}</div>
+            <p style={{color:C.grayLt,fontSize:13,margin:"4px 0 0",lineHeight:1.55}}>{profile.text}</p>
+          </div>
+        </div>
+        <div style={{display:"flex",flexDirection:"column",gap:9}}>
+          {domains.map(d=>(
+            <div key={d.id}>
+              <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:4}}>
+                <span style={{color:C.white,fontWeight:800,fontSize:12}}>{d.label}</span>
+                <span style={{color:d.color,fontWeight:900,fontSize:12}}>{d.value}% · {levelLabel(d.value)}</span>
+              </div>
+              <ProgressBar value={d.value} max={100} color={d.color} h={7}/>
+              <div style={{color:C.gray,fontSize:11,marginTop:3}}>{d.note}</div>
+            </div>
+          ))}
+        </div>
       </div>
 
       {/* Perfil de risco */}
@@ -2507,6 +2785,48 @@ function ReportScreen({playerName,m1Answers,m1Questions,m1Risk,m1Score,quizAnswe
         </div>
       </div>
 
+      {/* Forças e pontos fracos */}
+      <div style={{display:"grid",gridTemplateColumns:"1fr",gap:12}}>
+        <div style={{background:C.card,border:`1px solid ${C.green}33`,borderRadius:16,padding:16}}>
+          <div style={{fontFamily:"Impact,sans-serif",fontSize:17,color:C.green,letterSpacing:2,marginBottom:10}}>✅ PONTOS FORTES</div>
+          {(strengths.length?strengths:[{title:"Você completou o desafio",body:"Persistência conta. Agora dá para transformar jogo em ação real.",color:C.green}]).map((s,i)=>(
+            <div key={`${s.title}-${i}`} style={{background:`${s.color}10`,borderLeft:`3px solid ${s.color}`,borderRadius:"0 10px 10px 0",padding:"9px 11px",marginBottom:8}}>
+              <div style={{color:s.color,fontWeight:900,fontSize:12}}>{s.title}</div>
+              <div style={{color:C.grayLt,fontSize:12,lineHeight:1.5,marginTop:2}}>{s.body}</div>
+            </div>
+          ))}
+        </div>
+
+        <div style={{background:C.card,border:`1px solid ${C.orange}33`,borderRadius:16,padding:16}}>
+          <div style={{fontFamily:"Impact,sans-serif",fontSize:17,color:C.orange,letterSpacing:2,marginBottom:10}}>🎯 PONTOS PARA EVOLUIR</div>
+          {(weaknesses.length?weaknesses:[{title:"Manutenção",body:"Você foi bem. Próximo nível é manter hábito fora do jogo.",action:"Escolha 1 pessoa da família para medir pressão com você esta semana.",color:C.teal}]).map((w,i)=>(
+            <div key={`${w.title}-${i}`} style={{background:`${w.color}10`,borderLeft:`3px solid ${w.color}`,borderRadius:"0 10px 10px 0",padding:"9px 11px",marginBottom:8}}>
+              <div style={{color:w.color,fontWeight:900,fontSize:12}}>{w.title}</div>
+              <div style={{color:C.grayLt,fontSize:12,lineHeight:1.5,marginTop:2}}>{w.body}</div>
+              <div style={{color:C.white,fontSize:12,lineHeight:1.5,marginTop:5}}><strong style={{color:w.color}}>Dica prática: </strong>{w.action}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Estatísticas dos módulos */}
+      <div>
+        <div style={{fontFamily:"Impact,sans-serif",fontSize:18,color:C.white,letterSpacing:3,marginBottom:4}}>📈 ESTATÍSTICAS DO DESAFIO</div>
+        <p style={{color:C.gray,fontSize:12,marginTop:0,marginBottom:14}}>Pontuação total: {totalScore} pts · planos fortes: {preventionHits}/{PREVENTION_CHALLENGES.length} · cartas-chave: {foundKeywords.length} · aliados: {allies.length}/{ALLIES.length}</p>
+        <div style={{display:"flex",flexDirection:"column",gap:8}}>
+          {moduleStats.map(m=>(
+            <div key={m.module} style={{background:C.surface,border:`1px solid ${m.color}33`,borderRadius:12,padding:"10px 13px"}}>
+              <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:6}}>
+                <span style={{color:C.white,fontWeight:800,fontSize:13}}>{m.name}</span>
+                <span style={{color:m.color,fontWeight:900,fontSize:12}}>{m.total?`${m.correct}/${m.total}`:"jogado"}</span>
+              </div>
+              <ProgressBar value={m.value} max={100} color={m.color} h={6}/>
+              <p style={{color:C.grayLt,fontSize:12,margin:"7px 0 0",lineHeight:1.5}}>{m.tip}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
       {/* M1 Quiz por categoria */}
       {catRisk.length>0&&(
         <div>
@@ -2515,20 +2835,20 @@ function ReportScreen({playerName,m1Answers,m1Questions,m1Risk,m1Score,quizAnswe
 
           {/* Barras por categoria */}
           <div style={{display:"flex",flexDirection:"column",gap:8,marginBottom:18}}>
-            {catRisk.map(({cat,pct})=>{
-              const col=pct>60?C.red:pct>35?C.orange:pct>15?C.yellow:C.green;
+            {catRisk.map(({cat,riskPct})=>{
+              const col=riskPct>60?C.red:riskPct>35?C.orange:riskPct>15?C.yellow:C.green;
               const tip=CAT_TIPS[cat];
               return(
                 <div key={cat} style={{background:C.card,border:`1px solid ${col}33`,borderRadius:12,padding:"10px 13px"}}>
                   <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:6}}>
                     <span style={{color:C.white,fontWeight:700,fontSize:13}}>{cat}</span>
-                    <span style={{color:col,fontWeight:800,fontSize:12}}>{pct>0?`⚠️ ${pct}% risco`:"✅ Ótimo!"}</span>
+                    <span style={{color:col,fontWeight:800,fontSize:12}}>{riskPct>0?`⚠️ ${riskPct}% risco`:"✅ Ótimo!"}</span>
                   </div>
-                  <div style={{height:6,background:C.border,borderRadius:99,overflow:"hidden",marginBottom:pct>15?8:0}}>
-                    <div style={{width:`${pct}%`,height:"100%",background:`linear-gradient(90deg,${col}88,${col})`,borderRadius:99}}/>
+                  <div style={{height:6,background:C.border,borderRadius:99,overflow:"hidden",marginBottom:riskPct>15?8:0}}>
+                    <div style={{width:`${riskPct}%`,height:"100%",background:`linear-gradient(90deg,${col}88,${col})`,borderRadius:99}}/>
                   </div>
-                  {pct>15&&<p style={{color:C.grayLt,fontSize:12,margin:0,lineHeight:1.5}}>{tip?.tip||"Fique de olho nesse tema!"}</p>}
-                  {pct===0&&<p style={{color:C.green,fontSize:12,margin:0}}>{tip?.good||"Continue assim!"}</p>}
+                  {riskPct>15&&<p style={{color:C.grayLt,fontSize:12,margin:0,lineHeight:1.5}}>{tip?.tip||"Fique de olho nesse tema!"}</p>}
+                  {riskPct===0&&<p style={{color:C.green,fontSize:12,margin:0}}>{tip?.good||"Continue assim!"}</p>}
                 </div>
               );
             })}
@@ -2574,7 +2894,7 @@ function ReportScreen({playerName,m1Answers,m1Questions,m1Risk,m1Score,quizAnswe
       {quizResults.length>0&&(
         <div>
           <div style={{fontFamily:"Impact,sans-serif",fontSize:18,color:C.white,letterSpacing:3,marginBottom:4}}>🧠 QUIZ FINAL</div>
-          <p style={{color:C.gray,fontSize:12,marginTop:0,marginBottom:14}}>Acertou {quizCorrect} de {finalQuiz?.length||0} 🎯</p>
+          <p style={{color:C.gray,fontSize:12,marginTop:0,marginBottom:14}}>Acertou {quizCorrect} de {quizTotal||0} 🎯</p>
           <div style={{display:"flex",flexDirection:"column",gap:10}}>
             {quizResults.map((r,i)=>{
               if(!r.question)return null;
@@ -2905,7 +3225,24 @@ export default function PressaoQuest(){
         {screen==="quizfinalintro"&&<QuizFinalIntro finalQuiz={finalQuiz} onStart={()=>setScreen("quizfinal")}/>}
         {screen==="quizfinal"&&<QuizFinal finalQuiz={finalQuiz} onFinish={finishQuiz}/>}
         {screen==="victory"&&<VictoryScreen totalScore={totalScore} quizScore={quizScore} quizAnswers={quizAnswers} playerName={playerName} finalQuiz={finalQuiz} onRestart={restart} onShowReport={()=>setScreen("report")}/>}
-        {screen==="report"&&<ReportScreen playerName={playerName} m1Answers={m1Answers} m1Questions={m1Questions} m1Risk={m1Risk} m1Score={m1Score} quizAnswers={quizAnswers} finalQuiz={finalQuiz} totalScore={totalScore} onBack={()=>setScreen("victory")}/>}
+        {screen==="report"&&(
+          <ReportScreen
+            playerName={playerName}
+            m1Answers={m1Answers}
+            m1Questions={m1Questions}
+            m1Risk={m1Risk}
+            m1Score={m1Score}
+            quizAnswers={quizAnswers}
+            finalQuiz={finalQuiz}
+            totalScore={totalScore}
+            m3Responses={m3Responses}
+            m4Score={m4Score}
+            m4Perfect={m4Perfect}
+            m5Score={m5Score}
+            m6Score={m6Score}
+            onBack={()=>setScreen("victory")}
+          />
+        )}
       </div>
     </div>
   );
