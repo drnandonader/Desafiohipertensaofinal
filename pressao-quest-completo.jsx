@@ -44,6 +44,13 @@ const GLOBAL_CSS = `
   input,textarea{transition:border-color .2s}
   ::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:transparent}
   ::-webkit-scrollbar-thumb{background:${C.borderHi};border-radius:99px}
+  @media print{
+    .no-print{display:none!important}
+    canvas{display:none!important}
+    body *{visibility:hidden}
+    [data-report],[data-report] *{visibility:visible}
+    [data-report]{position:absolute;top:0;left:0;width:100%;background:#07090f!important;-webkit-print-color-adjust:exact;color-adjust:exact}
+  }
 `;
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -2409,7 +2416,229 @@ function TrophyAnim({phase}){
   );
 }
 
-function VictoryScreen({totalScore,quizScore,quizAnswers,playerName,finalQuiz,onRestart}){
+// ═══════════════════════════════════════════════════════════════════════════════
+// RELATÓRIO EDUCACIONAL
+// ═══════════════════════════════════════════════════════════════════════════════
+const CAT_TIPS={
+  "🍔 Alimentação":{good:"Show! Você come bem 🥗",tip:"Ultraprocessado tem sódio escondido que estressa as artérias sem você perceber. Tenta trocar por comida de verdade!"},
+  "🧂 Sal":{good:"Arrasou no sal! 💪",tip:"Sal em excesso deixa as artérias tensas. Tenta usar alho, limão e ervas no lugar — fica até mais gostoso!"},
+  "🏃 Exercício":{good:"Corpo em movimento! 🏃",tip:"Ficar parado demais é um dos maiores riscos cardiovasculares. 30 min de movimento por dia já faz diferença real!"},
+  "😴 Sono":{good:"Dormindo bem, coração feliz! 😴",tip:"Dormir mal eleva a pressão arterial. Apaga o celular antes de deitar — luz azul atrapalha muito o sono!"},
+  "📱 Tela":{good:"Bom equilíbrio com as telas! 📱",tip:"Horas sentado olhando tela = sedentarismo puro. Levanta a cada 1h, dá uma volta, estica o corpo!"},
+  "😤 Estresse":{good:"Você gerencia bem o estresse! 😤",tip:"Estresse constante libera cortisol, que sobe a pressão. Respiração, música, conversa — tudo isso ajuda!"},
+  "⚖️ Peso":{good:"Peso saudável protege o coração! ⚖️",tip:"Excesso de peso é o principal fator de hipertensão em adolescentes. Pequenas mudanças de hábito somam muito!"},
+  "🧬 Família":{good:"Bom conhecimento familiar! 🧬",tip:"Se tem HAS na família seu risco é maior — mas hábitos saudáveis podem quebrar esse ciclo geracional!"},
+  "🥤 Bebidas":{good:"Ótimas escolhas de bebida! 🥤",tip:"Energético, refrigerante e álcool sobem a pressão. Água é o melhor drink pra saúde — sem discussão!"},
+  "🩺 Saúde":{good:"Você cuida da sua saúde! 🩺",tip:"Medir pressão pelo menos 1x/ano é essencial — a hipertensão não dói, mas faz estrago silenciosamente."},
+};
+
+function ReportScreen({playerName,m1Answers,m1Questions,m1Risk,m1Score,quizAnswers,finalQuiz,totalScore,onBack}){
+  const prof=getRiskProfile(m1Risk||0);
+  const riskColor=m1Risk>50?C.red:m1Risk>30?C.orange:m1Risk>15?C.yellow:C.green;
+
+  // Agrupa M1 por categoria e calcula risco por cat
+  const catMap={};
+  (m1Questions||[]).forEach((q,i)=>{
+    if(!catMap[q.cat])catMap[q.cat]=[];
+    catMap[q.cat].push({q,ans:m1Answers?.[i]});
+  });
+  const catRisk=Object.entries(catMap).map(([cat,items])=>{
+    const tot=items.reduce((s,{ans})=>s+(ans?.risk||0),0);
+    const mx=items.reduce((s,{q})=>s+Math.max(...q.opts.map(o=>o.risk)),0);
+    return{cat,pct:mx>0?Math.round((tot/mx)*100):0,items};
+  }).sort((a,b)=>b.pct-a.pct);
+
+  // Quiz final
+  const quizResults=(quizAnswers||[]).map(a=>{
+    const q=finalQuiz?.[a.qi];
+    return{...a,question:q,chosen:q?.opts?.[a.sel],correctText:q?.opts?.[q?.correct]};
+  });
+  const quizCorrect=quizResults.filter(r=>r.correct).length;
+
+  const CONCLUSION=[
+    {emoji:"❤️",title:"O que é hipertensão?",text:"É quando a pressão do sangue nas artérias fica alta de forma constante — tipo o coração trabalhando no limite o tempo todo. Parece nada no começo, mas a longo prazo danifica coração, rins, olhos e cérebro."},
+    {emoji:"🤫",title:"Por que é 'assassina silenciosa'?",text:"Porque geralmente NÃO DÓI. A maioria das pessoas não sabe que tem pressão alta até acontecer algo sério, tipo um AVC ou infarto. Por isso medir a pressão periodicamente é tão importante!"},
+    {emoji:"🧬",title:"Adolescente também pode ter?",text:"SIM! Cerca de 1 em cada 10 adolescentes tem pressão elevada sem saber. Obesidade, sal em excesso, estresse e sedentarismo são as principais causas na galera jovem."},
+    {emoji:"🔄",title:"A boa notícia",text:"Diferente de adultos, adolescentes geralmente conseguem reverter a hipertensão só com mudança de estilo de vida — sem remédio! Menos sódio, mais movimento, sono de qualidade e reduzir estresse já fazem diferença enorme."},
+    {emoji:"📏",title:"Como medir?",text:"Na UBS (postinho), farmácias e em ações de saúde na escola — de graça! O ideal é medir pelo menos 1x por ano. 5 minutinhos que podem salvar sua vida."},
+    {emoji:"🚀",title:"Seu próximo passo",text:"Compartilha o que aprendeu com sua família! Convida seus pais pra medir a pressão. Isso pode salvar uma vida — talvez a deles. E continue cuidando dos seus hábitos: você tem a chance de mudar a história da sua família! 💚"},
+  ];
+
+  return(
+    <div data-report style={{padding:"16px",display:"flex",flexDirection:"column",gap:20,animation:"fadeUp .4s ease"}}>
+
+      {/* Header */}
+      <div style={{textAlign:"center",background:`linear-gradient(135deg,${C.yellow}18,${C.green}10)`,border:`2px solid ${C.yellow}44`,borderRadius:20,padding:"24px 16px"}}>
+        <div style={{fontSize:52}}>📊</div>
+        <div style={{fontFamily:"Impact,sans-serif",fontSize:26,letterSpacing:3,color:C.yellow,lineHeight:1.1}}>SEU RELATÓRIO</div>
+        <div style={{fontFamily:"Impact,sans-serif",fontSize:14,color:C.white,letterSpacing:2,marginTop:4}}>DE SAÚDE CARDIOVASCULAR</div>
+        <p style={{color:C.grayLt,fontSize:14,marginTop:10,marginBottom:0}}>
+          Ei, <strong style={{color:C.white}}>{playerName}</strong>! Aqui tá tudo que você viu no jogo — com as respostas, dicas e um resumão sobre hipertensão 👀
+        </p>
+      </div>
+
+      {/* Score summary */}
+      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:10}}>
+        {[
+          {label:"RISCO HAS",val:`${m1Risk||0}%`,sub:"pessoal",color:riskColor},
+          {label:"PONTUAÇÃO",val:totalScore,sub:"total",color:C.yellow},
+          {label:"QUIZ FINAL",val:`${quizCorrect}/${finalQuiz?.length||0}`,sub:"acertos",color:C.green},
+        ].map(({label,val,sub,color})=>(
+          <div key={label} style={{background:C.card,border:`1px solid ${color}44`,borderRadius:14,padding:"14px 8px",textAlign:"center"}}>
+            <div style={{color:C.gray,fontSize:9,fontWeight:700,letterSpacing:1.5,marginBottom:4}}>{label}</div>
+            <div style={{fontFamily:"Impact,sans-serif",fontSize:28,color,lineHeight:1,filter:`drop-shadow(0 0 6px ${color})`}}>{val}</div>
+            <div style={{color:C.gray,fontSize:10,marginTop:2}}>{sub}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Perfil de risco */}
+      <div style={{background:`${prof.color}12`,border:`1px solid ${prof.color}44`,borderRadius:16,padding:16}}>
+        <div style={{display:"flex",alignItems:"center",gap:12}}>
+          <span style={{fontSize:36,flexShrink:0}}>{prof.emoji}</span>
+          <div>
+            <div style={{fontFamily:"Impact,sans-serif",fontSize:15,color:prof.color,letterSpacing:2}}>{prof.title}</div>
+            <p style={{color:C.grayLt,fontSize:13,margin:"4px 0 0",lineHeight:1.5}}>{prof.desc}</p>
+          </div>
+        </div>
+        <div style={{marginTop:10,background:`${prof.color}18`,borderRadius:10,padding:"10px 12px"}}>
+          <span style={{color:prof.color,fontSize:12,fontWeight:700}}>💡 Dica pra você: </span>
+          <span style={{color:C.grayLt,fontSize:13}}>{prof.tip}</span>
+        </div>
+      </div>
+
+      {/* M1 Quiz por categoria */}
+      {catRisk.length>0&&(
+        <div>
+          <div style={{fontFamily:"Impact,sans-serif",fontSize:18,color:C.white,letterSpacing:3,marginBottom:4}}>📋 QUIZ DE RISCO</div>
+          <p style={{color:C.gray,fontSize:12,marginTop:0,marginBottom:14}}>Veja como foi sua pontuação em cada tema 👇</p>
+
+          {/* Barras por categoria */}
+          <div style={{display:"flex",flexDirection:"column",gap:8,marginBottom:18}}>
+            {catRisk.map(({cat,pct})=>{
+              const col=pct>60?C.red:pct>35?C.orange:pct>15?C.yellow:C.green;
+              const tip=CAT_TIPS[cat];
+              return(
+                <div key={cat} style={{background:C.card,border:`1px solid ${col}33`,borderRadius:12,padding:"10px 13px"}}>
+                  <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:6}}>
+                    <span style={{color:C.white,fontWeight:700,fontSize:13}}>{cat}</span>
+                    <span style={{color:col,fontWeight:800,fontSize:12}}>{pct>0?`⚠️ ${pct}% risco`:"✅ Ótimo!"}</span>
+                  </div>
+                  <div style={{height:6,background:C.border,borderRadius:99,overflow:"hidden",marginBottom:pct>15?8:0}}>
+                    <div style={{width:`${pct}%`,height:"100%",background:`linear-gradient(90deg,${col}88,${col})`,borderRadius:99}}/>
+                  </div>
+                  {pct>15&&<p style={{color:C.grayLt,fontSize:12,margin:0,lineHeight:1.5}}>{tip?.tip||"Fique de olho nesse tema!"}</p>}
+                  {pct===0&&<p style={{color:C.green,fontSize:12,margin:0}}>{tip?.good||"Continue assim!"}</p>}
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Pergunta a pergunta */}
+          <div style={{fontWeight:700,fontSize:13,color:C.white,letterSpacing:1,marginBottom:10}}>🔍 PERGUNTA A PERGUNTA</div>
+          <div style={{display:"flex",flexDirection:"column",gap:10}}>
+            {(m1Questions||[]).map((q,i)=>{
+              const ans=m1Answers?.[i];
+              if(!ans)return null;
+              const risk=ans.risk||0;
+              const isGood=risk===0;
+              const col=risk>15?C.red:risk>5?C.yellow:C.green;
+              const safest=q.opts[0];
+              return(
+                <div key={q.id} style={{background:C.surface,border:`1px solid ${col}33`,borderRadius:13,padding:"12px 14px"}}>
+                  <div style={{display:"flex",gap:6,alignItems:"center",marginBottom:6,flexWrap:"wrap"}}>
+                    <Tag label={q.cat.split(" ")[0]} color={col}/>
+                    <span style={{marginLeft:"auto",color:col,fontWeight:800,fontSize:12}}>
+                      {isGood?"✅ Boa escolha!":`⚠️ +${risk}% risco`}
+                    </span>
+                  </div>
+                  <p style={{color:C.white,fontSize:13,fontWeight:700,margin:"0 0 4px",lineHeight:1.4}}>{q.q}</p>
+                  <p style={{color:C.gray,fontSize:11,margin:"0 0 8px"}}>{q.sub}</p>
+                  <div style={{background:`${col}15`,borderRadius:8,padding:"7px 10px",fontSize:12,color:C.grayLt}}>
+                    <span style={{color:col,fontWeight:700}}>Você respondeu: </span>{ans.t}
+                  </div>
+                  {!isGood&&(
+                    <div style={{background:`${C.green}10`,borderRadius:8,padding:"7px 10px",fontSize:12,color:C.grayLt,marginTop:6,borderLeft:`3px solid ${C.green}`}}>
+                      <span style={{color:C.green,fontWeight:700}}>Opção mais segura: </span>{safest.t}
+                      <p style={{margin:"4px 0 0",fontSize:11,color:C.gray}}>Muda aos poucos — pequenos hábitos fazem diferença real! 💪</p>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Quiz Final */}
+      {quizResults.length>0&&(
+        <div>
+          <div style={{fontFamily:"Impact,sans-serif",fontSize:18,color:C.white,letterSpacing:3,marginBottom:4}}>🧠 QUIZ FINAL</div>
+          <p style={{color:C.gray,fontSize:12,marginTop:0,marginBottom:14}}>Acertou {quizCorrect} de {finalQuiz?.length||0} 🎯</p>
+          <div style={{display:"flex",flexDirection:"column",gap:10}}>
+            {quizResults.map((r,i)=>{
+              if(!r.question)return null;
+              const q=r.question;
+              return(
+                <div key={i} style={{background:C.card,border:`1px solid ${r.correct?C.green:C.red}44`,borderRadius:14,padding:14}}>
+                  <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:8}}>
+                    <span style={{fontSize:20}}>{q.icon}</span>
+                    <Tag label={q.module} color={q.moduleColor}/>
+                    <span style={{marginLeft:"auto",fontWeight:800,fontSize:13,color:r.correct?C.green:C.red}}>
+                      {r.correct?"✅ Acertou!":"❌ Errou"}
+                    </span>
+                  </div>
+                  <p style={{color:C.white,fontSize:13,fontWeight:700,margin:"0 0 8px",lineHeight:1.4}}>{q.q}</p>
+                  <div style={{background:`${r.correct?C.green:C.red}12`,borderRadius:8,padding:"7px 10px",fontSize:12,color:C.grayLt,marginBottom:r.correct?0:6}}>
+                    <span style={{color:r.correct?C.green:C.red,fontWeight:700}}>Você respondeu: </span>{r.chosen||"—"}
+                  </div>
+                  {!r.correct&&r.correctText&&(
+                    <div style={{background:`${C.green}10`,borderRadius:8,padding:"7px 10px",fontSize:12,color:C.grayLt,marginBottom:6,borderLeft:`3px solid ${C.green}`}}>
+                      <span style={{color:C.green,fontWeight:700}}>Resposta certa: </span>{r.correctText}
+                    </div>
+                  )}
+                  <div style={{background:C.surface,borderLeft:`3px solid ${q.moduleColor}`,borderRadius:"0 8px 8px 0",padding:"8px 10px",fontSize:12,color:C.grayLt,lineHeight:1.6}}>
+                    💡 {q.exp}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Conclusão */}
+      <div style={{background:`linear-gradient(135deg,${C.teal}15,${C.purple}10)`,border:`1px solid ${C.teal}44`,borderRadius:18,padding:20}}>
+        <div style={{fontFamily:"Impact,sans-serif",fontSize:18,color:C.teal,letterSpacing:3,marginBottom:14}}>🎓 O QUE VOCÊ PRECISA SABER</div>
+        <div style={{display:"flex",flexDirection:"column",gap:14}}>
+          {CONCLUSION.map(({emoji,title,text})=>(
+            <div key={title} style={{display:"flex",gap:12,alignItems:"flex-start"}}>
+              <span style={{fontSize:22,flexShrink:0}}>{emoji}</span>
+              <div>
+                <div style={{color:C.white,fontWeight:800,fontSize:13,marginBottom:3}}>{title}</div>
+                <p style={{color:C.grayLt,fontSize:13,margin:0,lineHeight:1.6}}>{text}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Rodapé */}
+      <div style={{background:C.surface,border:`1px solid ${C.border}`,borderRadius:13,padding:14,textAlign:"center"}}>
+        <p style={{color:C.grayDk,fontSize:11,margin:"0 0 3px"}}>⚕️ SBC 2020 · AHA Pediatric Hypertension · WHO Prevention Guidelines</p>
+        <p style={{color:C.grayDk,fontSize:11,margin:0}}>Relatório educativo — não substitui diagnóstico ou orientação médica profissional.</p>
+      </div>
+
+      {/* Botões — sumem no PDF */}
+      <div style={{display:"flex",flexDirection:"column",gap:10}} className="no-print">
+        <Btn onClick={()=>window.print()} color={C.teal} size="lg" style={{width:"100%"}}>📄 SALVAR PDF / IMPRIMIR</Btn>
+        <Btn onClick={onBack} color={C.gray} outline size="lg" style={{width:"100%"}}>← VOLTAR À VITÓRIA</Btn>
+      </div>
+    </div>
+  );
+}
+
+function VictoryScreen({totalScore,quizScore,quizAnswers,playerName,finalQuiz,onRestart,onShowReport}){
   const [phase,setPhase]=useState(0);
   const soundFired=useRef(false);
   useEffect(()=>{
@@ -2510,6 +2739,7 @@ function VictoryScreen({totalScore,quizScore,quizAnswers,playerName,finalQuiz,on
                 Compartilhe o que aprendeu, leve sua família ao posto de saúde e lembre: <strong style={{color:C.white}}>controlar a pressão é cuidar da vida</strong>.
               </p>
             </div>
+            <Btn onClick={onShowReport} color={C.teal} size="lg" style={{width:"100%",color:"#000"}}>📊 VER MEU RELATÓRIO →</Btn>
             <Btn onClick={onRestart} color={C.red} outline size="lg" style={{width:"100%"}}>🔄 JOGAR NOVAMENTE</Btn>
             <p style={{color:C.grayDk,fontSize:11,textAlign:"center"}}>⚕️ SBC 2020 · AHA Pediatric Hypertension · WHO Prevention Guidelines</p>
           </>
@@ -2674,7 +2904,8 @@ export default function PressaoQuest(){
         {screen==="m6game"&&<M6Game onFinish={finishM6}/>}
         {screen==="quizfinalintro"&&<QuizFinalIntro finalQuiz={finalQuiz} onStart={()=>setScreen("quizfinal")}/>}
         {screen==="quizfinal"&&<QuizFinal finalQuiz={finalQuiz} onFinish={finishQuiz}/>}
-        {screen==="victory"&&<VictoryScreen totalScore={totalScore} quizScore={quizScore} quizAnswers={quizAnswers} playerName={playerName} finalQuiz={finalQuiz} onRestart={restart}/>}
+        {screen==="victory"&&<VictoryScreen totalScore={totalScore} quizScore={quizScore} quizAnswers={quizAnswers} playerName={playerName} finalQuiz={finalQuiz} onRestart={restart} onShowReport={()=>setScreen("report")}/>}
+        {screen==="report"&&<ReportScreen playerName={playerName} m1Answers={m1Answers} m1Questions={m1Questions} m1Risk={m1Risk} m1Score={m1Score} quizAnswers={quizAnswers} finalQuiz={finalQuiz} totalScore={totalScore} onBack={()=>setScreen("victory")}/>}
       </div>
     </div>
   );
