@@ -20,6 +20,12 @@ const MODULE_ART = {
   6: "/modules/m6-como-ajudar.png",
 };
 
+const MEDIA = {
+  cover: "/media/capa-desafio-hipertensao.png",
+  trophyStill: "/media/trophy-still.png",
+  trophyVideo: "/media/trophy-victory.mp4",
+};
+
 function ModuleArt({ mod, size = 120, color, style }) {
   const src = MODULE_ART[mod];
   if (!src) return null;
@@ -659,10 +665,24 @@ function M1Home({onStart,playerName,onDevUnlock}){
     else{setDevErr(true);setDevInput("");}
   };
   return(
-    <div style={{padding:"20px 16px",display:"flex",flexDirection:"column",gap:20,animation:"fadeUp .4s ease",position:"relative"}}>
-      <button onClick={openDevModal}
-        style={{alignSelf:"flex-end",display:"flex",alignItems:"center",gap:8,background:`${C.teal}12`,border:`1px solid ${C.teal}55`,color:C.teal,borderRadius:10,padding:"8px 12px",fontSize:12,fontWeight:900,letterSpacing:1,textTransform:"uppercase",boxShadow:`0 0 14px ${C.teal}18`}}
-        title="Abrir modo dev">⚙️ Modo Dev</button>
+    <div style={{padding:"0 0 20px",display:"flex",flexDirection:"column",gap:18,animation:"fadeUp .4s ease",position:"relative"}}>
+      {/* Capa / apresentação */}
+      <div style={{position:"relative",width:"100%",aspectRatio:"9 / 16",maxHeight:"58vh",minHeight:280,overflow:"hidden",borderRadius:"0 0 22px 22px",boxShadow:`0 12px 40px ${C.red}33`}}>
+        <img
+          src={MEDIA.cover}
+          alt="Desafio Hipertensão"
+          style={{position:"absolute",inset:0,width:"100%",height:"100%",objectFit:"cover",display:"block"}}
+        />
+        <div style={{position:"absolute",inset:0,background:`linear-gradient(180deg,transparent 45%,${C.bg}ee 78%,${C.bg} 100%)`}}/>
+        <button onClick={openDevModal}
+          style={{position:"absolute",top:12,right:12,zIndex:2,display:"flex",alignItems:"center",gap:8,background:`${C.bg}99`,border:`1px solid ${C.teal}55`,color:C.teal,borderRadius:10,padding:"8px 12px",fontSize:12,fontWeight:900,letterSpacing:1,textTransform:"uppercase",backdropFilter:"blur(8px)"}}
+          title="Abrir modo dev">⚙️ Modo Dev</button>
+        <div style={{position:"absolute",left:16,right:16,bottom:18,zIndex:2,display:"flex",flexDirection:"column",alignItems:"center",gap:10}}>
+          <Tag label="6 Módulos · Game educativo" color={C.red}/>
+          <Btn onClick={onStart} color={C.red} size="lg" style={{width:"100%",maxWidth:320}}>INICIAR QUEST ▶</Btn>
+        </div>
+      </div>
+
       {showDevModal&&(
         <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,.85)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:9999}}>
           <div style={{background:C.card,border:`1px solid ${C.borderHi}`,borderRadius:18,padding:28,width:280,display:"flex",flexDirection:"column",gap:14,alignItems:"center"}}>
@@ -686,14 +706,8 @@ function M1Home({onStart,playerName,onDevUnlock}){
           </div>
         </div>
       )}
-      <div style={{textAlign:"center"}}>
-        <div style={{display:"flex",justifyContent:"center",marginBottom:10,animation:"hb 1.4s ease infinite"}}>
-          <ModuleArt mod={1} size={110} color={C.red}/>
-        </div>
-        <div style={{fontFamily:"Impact,sans-serif",fontSize:44,letterSpacing:4,background:`linear-gradient(135deg,${C.red},${C.orange})`,WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent",lineHeight:1}}>PRESSÃO</div>
-        <div style={{fontFamily:"Impact,sans-serif",fontSize:28,letterSpacing:8,color:C.gray,marginBottom:8}}>QUEST</div>
-        <Tag label="6 Módulos" color={C.red}/>
-      </div>
+
+      <div style={{padding:"0 16px",display:"flex",flexDirection:"column",gap:18}}>
       <div style={{background:C.card,border:`1px solid ${C.borderHi}`,borderRadius:16,padding:18}}>
         <p style={{color:C.grayLt,fontSize:14,lineHeight:1.8,margin:0}}>
           Um game completo sobre hipertensão em <strong style={{color:C.white}}>6 módulos</strong>: descubra seu risco, mapeie sua família, aprenda a prevenir, identifique sintomas e muito mais!
@@ -723,8 +737,8 @@ function M1Home({onStart,playerName,onDevUnlock}){
           );
         })}
       </div>
-      <Btn onClick={onStart} color={C.red} size="lg" style={{width:"100%"}}>INICIAR QUEST ▶</Btn>
       <p style={{color:C.grayDk,fontSize:11,textAlign:"center"}}>⚕️ Ferramenta educativa — não substitui diagnóstico médico</p>
+      </div>
     </div>
   );
 }
@@ -2610,36 +2624,48 @@ function Confetti(){
 
 function TrophyAnim({phase}){
   return(
-    <div style={{position:"relative",display:"inline-block",marginBottom:8}}>
-      {/* Raios em volta do troféu */}
+    <div style={{
+      position:"relative",display:"inline-block",marginBottom:8,
+      width:180,height:180,
+      animation:phase===0?"":"trophyIn .7s cubic-bezier(.34,1.56,.64,1) forwards, trophyGlow 2s 0.7s ease infinite",
+      opacity:phase===0?0:1,
+    }}>
       {phase>=1&&[0,45,90,135,180,225,270,315].map(deg=>(
         <div key={deg} style={{
           position:"absolute",top:"50%",left:"50%",
-          width:phase>=2?70:40,height:3,
+          width:phase>=2?90:50,height:3,
           background:`linear-gradient(90deg,${C.yellow},transparent)`,
           transformOrigin:"0 50%",
           transform:`translate(0,-50%) rotate(${deg}deg)`,
-          opacity:phase>=2?0.5:0.25,
+          opacity:phase>=2?0.45:0.2,
           transition:"all .6s ease",
           borderRadius:2,
+          zIndex:0,
         }}/>
       ))}
-      {/* Círculo de brilho */}
       <div style={{
         position:"absolute",top:"50%",left:"50%",
-        width:phase>=1?130:0,height:phase>=1?130:0,
+        width:phase>=1?160:0,height:phase>=1?160:0,
         borderRadius:"50%",
-        background:`radial-gradient(circle,${C.yellow}22,transparent 70%)`,
+        background:`radial-gradient(circle,${C.yellow}28,transparent 70%)`,
         transform:"translate(-50%,-50%)",
         transition:"all .5s ease",
+        zIndex:0,
       }}/>
-      <div style={{
-        fontSize:90,
-        animation:phase===0?"":"trophyIn .7s cubic-bezier(.34,1.56,.64,1) forwards, trophyGlow 2s 0.7s ease infinite",
-        display:"block",position:"relative",zIndex:1,
-        opacity:phase===0?0:1,
-        lineHeight:1,
-      }}>🏆</div>
+      <video
+        src={MEDIA.trophyVideo}
+        poster={MEDIA.trophyStill}
+        autoPlay
+        muted
+        loop
+        playsInline
+        style={{
+          width:180,height:180,objectFit:"cover",borderRadius:20,
+          display:"block",position:"relative",zIndex:1,
+          boxShadow:`0 0 36px ${C.yellow}55`,
+          background:C.bg,
+        }}
+      />
     </div>
   );
 }
@@ -3049,12 +3075,28 @@ function VictoryScreen({totalScore,quizScore,quizAnswers,playerName,finalQuiz,on
 
         {/* Hero card */}
         <div style={{textAlign:"center",background:`linear-gradient(160deg,${C.yellow}18,${C.green}10,${C.purple}10)`,border:`2px solid ${C.yellow}55`,borderRadius:24,padding:"36px 20px 28px",boxShadow:`0 0 80px ${C.yellow}25`,position:"relative",overflow:"hidden",animation:"celebPulse 2.5s ease infinite"}}>
+          {/* Vídeo do troféu no background */}
+          <video
+            src={MEDIA.trophyVideo}
+            poster={MEDIA.trophyStill}
+            autoPlay
+            muted
+            loop
+            playsInline
+            style={{
+              position:"absolute",inset:0,width:"100%",height:"100%",
+              objectFit:"cover",opacity:0.28,pointerEvents:"none",zIndex:0,
+              filter:"saturate(1.2) brightness(0.85)",
+            }}
+          />
+          <div style={{position:"absolute",inset:0,background:`linear-gradient(180deg,${C.bg}66 0%,${C.bg}cc 100%)`,zIndex:0,pointerEvents:"none"}}/>
           {/* Estrelas decorativas */}
           {phase>=1&&["⭐","✨","🌟","✨","⭐"].map((s,i)=>(
-            <span key={i} style={{position:"absolute",fontSize:18+i*4,opacity:.7,animation:`starPop .5s ${i*0.12}s cubic-bezier(.34,1.56,.64,1) forwards`,top:`${10+i*12}%`,left:i%2===0?`${5+i*5}%`:`${75-i*4}%`,display:"inline-block",transform:"scale(0)"}}>
+            <span key={i} style={{position:"absolute",fontSize:18+i*4,opacity:.7,animation:`starPop .5s ${i*0.12}s cubic-bezier(.34,1.56,.64,1) forwards`,top:`${10+i*12}%`,left:i%2===0?`${5+i*5}%`:`${75-i*4}%`,display:"inline-block",transform:"scale(0)",zIndex:1}}>
               {s}
             </span>
           ))}
+          <div style={{position:"relative",zIndex:2}}>
           <TrophyAnim phase={phase}/>
           {phase>=1&&(
             <>
@@ -3069,6 +3111,7 @@ function VictoryScreen({totalScore,quizScore,quizAnswers,playerName,finalQuiz,on
               </div>
             </>
           )}
+          </div>
         </div>
 
         {/* Pontuação */}
@@ -3090,9 +3133,9 @@ function VictoryScreen({totalScore,quizScore,quizAnswers,playerName,finalQuiz,on
         {/* Módulos concluídos */}
         {phase>=3&&(
           <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:8,animation:"fadeUp .4s ease"}}>
-            {[["❤️","M1",C.red],["🧬","M2",C.amber],["🛡️","M3",C.green],["🔍","M4",C.red],["⚠️","M5",C.orange],["🏥","M6",C.teal]].map(([ic,lb,col],i)=>(
-              <div key={lb} style={{background:`${col}15`,border:`1px solid ${col}55`,borderRadius:13,padding:"12px 6px",textAlign:"center",animation:`starPop .4s ${i*0.07}s ease forwards`,opacity:0}}>
-                <div style={{fontSize:26}}>{ic}</div>
+            {[[1,"M1",C.red],[2,"M2",C.amber],[3,"M3",C.green],[4,"M4",C.red],[5,"M5",C.orange],[6,"M6",C.teal]].map(([mod,lb,col],i)=>(
+              <div key={lb} style={{background:`${col}15`,border:`1px solid ${col}55`,borderRadius:13,padding:"10px 6px",textAlign:"center",animation:`starPop .4s ${i*0.07}s ease forwards`,opacity:0}}>
+                <ModuleArt mod={mod} size={44} color={col} style={{margin:"0 auto 4px",borderRadius:10}}/>
                 <div style={{color:col,fontWeight:800,fontSize:11,marginTop:2}}>{lb}</div>
                 <div style={{color:C.green,fontSize:18,fontWeight:900}}>✓</div>
               </div>
