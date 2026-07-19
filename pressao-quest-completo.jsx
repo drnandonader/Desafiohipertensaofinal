@@ -665,79 +665,86 @@ function M1Home({onStart,playerName,onDevUnlock}){
     else{setDevErr(true);setDevInput("");}
   };
   return(
-    <div style={{padding:"0 0 20px",display:"flex",flexDirection:"column",gap:18,animation:"fadeUp .4s ease",position:"relative"}}>
-      {/* Capa / apresentação */}
-      <div style={{position:"relative",width:"100%",aspectRatio:"9 / 16",maxHeight:"58vh",minHeight:280,overflow:"hidden",borderRadius:"0 0 22px 22px",boxShadow:`0 12px 40px ${C.red}33`}}>
+    <div style={{position:"relative",minHeight:"100vh",animation:"fadeUp .4s ease"}}>
+      {/* Background da apresentação — capa full-bleed */}
+      <div aria-hidden style={{position:"fixed",inset:0,zIndex:0,pointerEvents:"none",overflow:"hidden"}}>
         <img
           src={MEDIA.cover}
-          alt="Desafio Hipertensão"
-          style={{position:"absolute",inset:0,width:"100%",height:"100%",objectFit:"cover",display:"block"}}
+          alt=""
+          style={{position:"absolute",inset:0,width:"100%",height:"100%",objectFit:"cover",objectPosition:"center top",display:"block",filter:"saturate(1.05) brightness(0.72)"}}
         />
-        <div style={{position:"absolute",inset:0,background:`linear-gradient(180deg,transparent 45%,${C.bg}ee 78%,${C.bg} 100%)`}}/>
+        <div style={{position:"absolute",inset:0,background:`linear-gradient(180deg,${C.bg}55 0%,${C.bg}88 35%,${C.bg}cc 70%,${C.bg}f2 100%)`}}/>
+        <div style={{position:"absolute",inset:0,background:`radial-gradient(ellipse at 50% 18%,${C.red}22 0%,transparent 55%)`}}/>
+      </div>
+
+      <div style={{position:"relative",zIndex:1,padding:"16px 16px 28px",display:"flex",flexDirection:"column",gap:16,minHeight:"100vh"}}>
         <button onClick={openDevModal}
-          style={{position:"absolute",top:12,right:12,zIndex:2,display:"flex",alignItems:"center",gap:8,background:`${C.bg}99`,border:`1px solid ${C.teal}55`,color:C.teal,borderRadius:10,padding:"8px 12px",fontSize:12,fontWeight:900,letterSpacing:1,textTransform:"uppercase",backdropFilter:"blur(8px)"}}
+          style={{alignSelf:"flex-end",display:"flex",alignItems:"center",gap:8,background:`${C.bg}88`,border:`1px solid ${C.teal}55`,color:C.teal,borderRadius:10,padding:"8px 12px",fontSize:12,fontWeight:900,letterSpacing:1,textTransform:"uppercase",backdropFilter:"blur(10px)"}}
           title="Abrir modo dev">⚙️ Modo Dev</button>
-        <div style={{position:"absolute",left:16,right:16,bottom:18,zIndex:2,display:"flex",flexDirection:"column",alignItems:"center",gap:10}}>
+
+        {/* Hero sobre o background — título já está na capa */}
+        <div style={{flex:1,display:"flex",flexDirection:"column",justifyContent:"flex-end",alignItems:"center",gap:14,padding:"12vh 8px 24px",textAlign:"center"}}>
+          <div style={{width:"100%",maxWidth:360,aspectRatio:"9 / 14",maxHeight:"42vh",borderRadius:20,overflow:"hidden",border:`1px solid ${C.red}44`,boxShadow:`0 0 50px ${C.red}33`,position:"relative"}}>
+            <img src={MEDIA.cover} alt="Desafio Hipertensão" style={{width:"100%",height:"100%",objectFit:"cover",display:"block"}}/>
+          </div>
           <Tag label="6 Módulos · Game educativo" color={C.red}/>
-          <Btn onClick={onStart} color={C.red} size="lg" style={{width:"100%",maxWidth:320}}>INICIAR QUEST ▶</Btn>
+          <Btn onClick={onStart} color={C.red} size="lg" style={{width:"100%",maxWidth:320,boxShadow:`0 0 28px ${C.red}66`}}>INICIAR QUEST ▶</Btn>
         </div>
-      </div>
 
-      {showDevModal&&(
-        <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,.85)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:9999}}>
-          <div style={{background:C.card,border:`1px solid ${C.borderHi}`,borderRadius:18,padding:28,width:280,display:"flex",flexDirection:"column",gap:14,alignItems:"center"}}>
-            <div style={{fontSize:32}}>🔧</div>
-            <div style={{fontFamily:"Impact,sans-serif",fontSize:20,letterSpacing:3,color:C.white}}>MODO DEV</div>
-            <div style={{color:C.gray,fontSize:13}}>Senha de acesso</div>
-            <input
-              autoFocus
-              type="password"
-              value={devInput}
-              onChange={e=>{setDevInput(e.target.value);setDevErr(false);}}
-              onKeyDown={e=>e.key==="Enter"&&tryUnlock()}
-              placeholder="••••"
-              style={{width:"100%",padding:"11px 14px",background:C.surface,border:`2px solid ${devErr?C.red:C.borderHi}`,borderRadius:10,color:C.white,fontSize:20,textAlign:"center",outline:"none",letterSpacing:6}}
-            />
-            {devErr&&<div style={{color:C.red,fontSize:12}}>Senha incorreta</div>}
-            <div style={{display:"flex",gap:10,width:"100%"}}>
-              <Btn onClick={()=>{setShowDevModal(false);setDevInput("");setDevErr(false);}} color={C.gray} style={{flex:1,fontSize:13}}>Cancelar</Btn>
-              <Btn onClick={tryUnlock} color={C.teal} style={{flex:1,fontSize:13}}>Entrar</Btn>
+        {showDevModal&&(
+          <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,.85)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:9999}}>
+            <div style={{background:C.card,border:`1px solid ${C.borderHi}`,borderRadius:18,padding:28,width:280,display:"flex",flexDirection:"column",gap:14,alignItems:"center"}}>
+              <div style={{fontSize:32}}>🔧</div>
+              <div style={{fontFamily:"Impact,sans-serif",fontSize:20,letterSpacing:3,color:C.white}}>MODO DEV</div>
+              <div style={{color:C.gray,fontSize:13}}>Senha de acesso</div>
+              <input
+                autoFocus
+                type="password"
+                value={devInput}
+                onChange={e=>{setDevInput(e.target.value);setDevErr(false);}}
+                onKeyDown={e=>e.key==="Enter"&&tryUnlock()}
+                placeholder="••••"
+                style={{width:"100%",padding:"11px 14px",background:C.surface,border:`2px solid ${devErr?C.red:C.borderHi}`,borderRadius:10,color:C.white,fontSize:20,textAlign:"center",outline:"none",letterSpacing:6}}
+              />
+              {devErr&&<div style={{color:C.red,fontSize:12}}>Senha incorreta</div>}
+              <div style={{display:"flex",gap:10,width:"100%"}}>
+                <Btn onClick={()=>{setShowDevModal(false);setDevInput("");setDevErr(false);}} color={C.gray} style={{flex:1,fontSize:13}}>Cancelar</Btn>
+                <Btn onClick={tryUnlock} color={C.teal} style={{flex:1,fontSize:13}}>Entrar</Btn>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
 
-      <div style={{padding:"0 16px",display:"flex",flexDirection:"column",gap:18}}>
-      <div style={{background:C.card,border:`1px solid ${C.borderHi}`,borderRadius:16,padding:18}}>
-        <p style={{color:C.grayLt,fontSize:14,lineHeight:1.8,margin:0}}>
-          Um game completo sobre hipertensão em <strong style={{color:C.white}}>6 módulos</strong>: descubra seu risco, mapeie sua família, aprenda a prevenir, identifique sintomas e muito mais!
-        </p>
-      </div>
-      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:10}}>
-        {[[1,"Módulo 1","Quiz de Risco",C.red],[2,"Módulo 2","Família",C.amber],[3,"Módulo 3","Prevenção",C.green],[4,"Módulo 4","Sintomas",C.red],[5,"Módulo 5","Consequências",C.orange],[6,"Módulo 6","Como Ajudar",C.teal]].map(([mod,m,sub,col])=>(
-          <div key={m} style={{background:C.surface,border:`1px solid ${col}33`,borderRadius:14,padding:"8px 6px 10px",textAlign:"center",overflow:"hidden",boxShadow:`0 0 18px ${col}12`}}>
-            <ModuleArt mod={mod} size={72} color={col} style={{margin:"0 auto 6px",borderRadius:12}}/>
-            <div style={{color:col,fontWeight:800,fontSize:11}}>{m}</div>
-            <div style={{color:C.grayDk,fontSize:10}}>{sub}</div>
-          </div>
-        ))}
-      </div>
-      <div style={{background:C.surface,border:`1px solid ${C.border}`,borderRadius:14,padding:14}}>
-        <div style={{color:C.gray,fontSize:11,fontWeight:700,letterSpacing:2,marginBottom:10}}>🏅 TOP JOGADORES</div>
-        {LB_SEED.slice(0,4).map((p,i)=>{
-          const prof=getRiskProfile(p.risk);
-          return(
-            <div key={p.name} style={{display:"flex",alignItems:"center",gap:8,padding:"6px 0",borderBottom:i<3?`1px solid ${C.border}`:"none"}}>
-              <span style={{fontSize:16,width:24,textAlign:"center"}}>{["🥇","🥈","🥉","#4"][i]}</span>
-              <span style={{fontSize:16}}>{p.avatar}</span>
-              <span style={{flex:1,color:C.grayLt,fontSize:13,fontWeight:600}}>{p.name}</span>
-              <span style={{color:p.score>=80?C.green:p.score>=60?C.yellow:C.red,fontFamily:"Impact,sans-serif",fontSize:16}}>{p.score}</span>
-              <RiskBadge color={prof.rankColor} label={prof.rank}/>
+        <div style={{background:`${C.card}cc`,border:`1px solid ${C.borderHi}`,borderRadius:16,padding:18,backdropFilter:"blur(12px)"}}>
+          <p style={{color:C.grayLt,fontSize:14,lineHeight:1.8,margin:0}}>
+            Um game completo sobre hipertensão em <strong style={{color:C.white}}>6 módulos</strong>: descubra seu risco, mapeie sua família, aprenda a prevenir, identifique sintomas e muito mais!
+          </p>
+        </div>
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:10}}>
+          {[[1,"Módulo 1","Quiz de Risco",C.red],[2,"Módulo 2","Família",C.amber],[3,"Módulo 3","Prevenção",C.green],[4,"Módulo 4","Sintomas",C.red],[5,"Módulo 5","Consequências",C.orange],[6,"Módulo 6","Como Ajudar",C.teal]].map(([mod,m,sub,col])=>(
+            <div key={m} style={{background:`${C.surface}dd`,border:`1px solid ${col}44`,borderRadius:14,padding:"8px 6px 10px",textAlign:"center",overflow:"hidden",boxShadow:`0 0 18px ${col}18`,backdropFilter:"blur(10px)"}}>
+              <ModuleArt mod={mod} size={72} color={col} style={{margin:"0 auto 6px",borderRadius:12}}/>
+              <div style={{color:col,fontWeight:800,fontSize:11}}>{m}</div>
+              <div style={{color:C.grayDk,fontSize:10}}>{sub}</div>
             </div>
-          );
-        })}
-      </div>
-      <p style={{color:C.grayDk,fontSize:11,textAlign:"center"}}>⚕️ Ferramenta educativa — não substitui diagnóstico médico</p>
+          ))}
+        </div>
+        <div style={{background:`${C.surface}dd`,border:`1px solid ${C.border}`,borderRadius:14,padding:14,backdropFilter:"blur(10px)"}}>
+          <div style={{color:C.gray,fontSize:11,fontWeight:700,letterSpacing:2,marginBottom:10}}>🏅 TOP JOGADORES</div>
+          {LB_SEED.slice(0,4).map((p,i)=>{
+            const prof=getRiskProfile(p.risk);
+            return(
+              <div key={p.name} style={{display:"flex",alignItems:"center",gap:8,padding:"6px 0",borderBottom:i<3?`1px solid ${C.border}`:"none"}}>
+                <span style={{fontSize:16,width:24,textAlign:"center"}}>{["🥇","🥈","🥉","#4"][i]}</span>
+                <span style={{fontSize:16}}>{p.avatar}</span>
+                <span style={{flex:1,color:C.grayLt,fontSize:13,fontWeight:600}}>{p.name}</span>
+                <span style={{color:p.score>=80?C.green:p.score>=60?C.yellow:C.red,fontFamily:"Impact,sans-serif",fontSize:16}}>{p.score}</span>
+                <RiskBadge color={prof.rankColor} label={prof.rank}/>
+              </div>
+            );
+          })}
+        </div>
+        <p style={{color:C.grayDk,fontSize:11,textAlign:"center"}}>⚕️ Ferramenta educativa — não substitui diagnóstico médico</p>
       </div>
     </div>
   );
@@ -3071,25 +3078,24 @@ function VictoryScreen({totalScore,quizScore,quizAnswers,playerName,finalQuiz,on
   return(
     <>
       {phase>=1&&<Confetti/>}
+      {/* Background full-screen — vídeo do troféu */}
+      <div aria-hidden style={{position:"fixed",inset:0,zIndex:0,pointerEvents:"none",overflow:"hidden"}}>
+        <video
+          src={MEDIA.trophyVideo}
+          poster={MEDIA.trophyStill}
+          autoPlay
+          muted
+          loop
+          playsInline
+          style={{position:"absolute",inset:0,width:"100%",height:"100%",objectFit:"cover",filter:"saturate(1.15) brightness(0.55)"}}
+        />
+        <div style={{position:"absolute",inset:0,background:`linear-gradient(180deg,${C.bg}88 0%,${C.bg}bb 45%,${C.bg}f0 100%)`}}/>
+        <div style={{position:"absolute",inset:0,background:`radial-gradient(ellipse at 50% 30%,${C.yellow}22 0%,transparent 60%)`}}/>
+      </div>
       <div style={{padding:"16px",display:"flex",flexDirection:"column",gap:18,animation:"fadeUp .4s ease",position:"relative",zIndex:2}}>
 
         {/* Hero card */}
-        <div style={{textAlign:"center",background:`linear-gradient(160deg,${C.yellow}18,${C.green}10,${C.purple}10)`,border:`2px solid ${C.yellow}55`,borderRadius:24,padding:"36px 20px 28px",boxShadow:`0 0 80px ${C.yellow}25`,position:"relative",overflow:"hidden",animation:"celebPulse 2.5s ease infinite"}}>
-          {/* Vídeo do troféu no background */}
-          <video
-            src={MEDIA.trophyVideo}
-            poster={MEDIA.trophyStill}
-            autoPlay
-            muted
-            loop
-            playsInline
-            style={{
-              position:"absolute",inset:0,width:"100%",height:"100%",
-              objectFit:"cover",opacity:0.28,pointerEvents:"none",zIndex:0,
-              filter:"saturate(1.2) brightness(0.85)",
-            }}
-          />
-          <div style={{position:"absolute",inset:0,background:`linear-gradient(180deg,${C.bg}66 0%,${C.bg}cc 100%)`,zIndex:0,pointerEvents:"none"}}/>
+        <div style={{textAlign:"center",background:`linear-gradient(160deg,${C.yellow}22,${C.green}14,${C.purple}12)`,border:`2px solid ${C.yellow}55`,borderRadius:24,padding:"36px 20px 28px",boxShadow:`0 0 80px ${C.yellow}25`,position:"relative",overflow:"hidden",animation:"celebPulse 2.5s ease infinite",backdropFilter:"blur(8px)"}}>
           {/* Estrelas decorativas */}
           {phase>=1&&["⭐","✨","🌟","✨","⭐"].map((s,i)=>(
             <span key={i} style={{position:"absolute",fontSize:18+i*4,opacity:.7,animation:`starPop .5s ${i*0.12}s cubic-bezier(.34,1.56,.64,1) forwards`,top:`${10+i*12}%`,left:i%2===0?`${5+i*5}%`:`${75-i*4}%`,display:"inline-block",transform:"scale(0)",zIndex:1}}>
