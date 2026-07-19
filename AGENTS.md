@@ -48,3 +48,14 @@ Stats: 18 obs (6,806t read) | 349,453t work | 98% savings
 
 Access 349k tokens of past work via get_observations([IDs]) or mem-search skill.
 </claude-mem-context>
+
+## Cursor Cloud specific instructions
+
+Single Vite + React 18 SPA. No backend, no DB, no env vars, no tests, no linter. Package manager: npm (`package-lock.json`).
+
+Scripts (`package.json`): `npm run dev` (Vite dev server, http://localhost:5173), `npm run build`, `npm run preview`.
+
+Gotchas:
+- Whole game lives in one file `pressao-quest-completo.jsx` (~237KB) at repo root; `src/main.jsx` mounts it. Edit that file for game logic.
+- `node_modules/` is committed to the repo; only `.vercel` is gitignored. Still run `npm install` so platform-specific binaries (esbuild/rollup linux-x64) are present — this adds untracked node_modules files; do not commit that churn.
+- No test/lint commands exist. "Verify" = `npm run build` clean + manual play-through in browser.
