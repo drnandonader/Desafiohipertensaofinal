@@ -11,6 +11,38 @@ const C = {
   navy:"#3b82f6",white:"#f0f4ff",gray:"#64748b",grayDk:"#334155",grayLt:"#94a3b8",
 };
 
+const MODULE_ART = {
+  1: "/modules/m1-quiz-risco.png",
+  2: "/modules/m2-familia.png",
+  3: "/modules/m3-prevencao.png",
+  4: "/modules/m4-sintomas.png",
+  5: "/modules/m5-consequencias.png",
+  6: "/modules/m6-como-ajudar.png",
+};
+
+function ModuleArt({ mod, size = 120, color, style }) {
+  const src = MODULE_ART[mod];
+  if (!src) return null;
+  return (
+    <img
+      src={src}
+      alt=""
+      width={size}
+      height={size}
+      draggable={false}
+      style={{
+        width: size,
+        height: size,
+        objectFit: "cover",
+        borderRadius: Math.max(10, size * 0.12),
+        display: "block",
+        boxShadow: color ? `0 0 28px ${color}44` : "none",
+        ...style,
+      }}
+    />
+  );
+}
+
 const GLOBAL_CSS = `
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{background:#07090f}
@@ -455,12 +487,16 @@ function ModuleAura({color,label}){
   );
 }
 
-function UnlockCard({icon,title,body,color,children}){
+function UnlockCard({icon,title,body,color,children,mod}){
   return(
     <div style={{background:`linear-gradient(135deg,${color}16,${C.teal}0f)`,border:`1px solid ${color}55`,borderRadius:18,padding:20,textAlign:"center",position:"relative",overflow:"hidden",animation:"unlockGlow .55s cubic-bezier(.34,1.56,.64,1)"}}>
       <div style={{position:"absolute",inset:0,background:`linear-gradient(90deg,transparent,${color}22,transparent)`,animation:"neonSweep 1.6s ease .2s both"}}/>
       <div style={{position:"relative"}}>
-        <div style={{fontSize:40,marginBottom:8,animation:"float 2s ease infinite"}}>{icon}</div>
+        <div style={{display:"flex",justifyContent:"center",marginBottom:10,animation:"float 2s ease infinite"}}>
+          {mod
+            ? <ModuleArt mod={mod} size={96} color={color}/>
+            : <div style={{fontSize:40}}>{icon}</div>}
+        </div>
         <div style={{fontFamily:"Impact,sans-serif",fontSize:16,letterSpacing:4,color,marginBottom:6}}>{title}</div>
         <p style={{color:C.grayLt,fontSize:14,lineHeight:1.6,margin:"0 0 14px"}}>{body}</p>
         {children}
@@ -480,10 +516,13 @@ function TopBar({module,score,onBack}){
   const icons={"1":"❤️","2":"🧬","3":"🛡️","4":"🔍","5":"⚠️","6":"🏥","quiz":"🎯"};
   const labels={"1":"Pressão Quest","2":"Missão Família","3":"Batalha da Prevenção","4":"Caçador de Sintomas","5":"Consequências","6":"Como Ajudar","quiz":"Quiz Final"};
   const col=colors[module]||C.white;
+  const artMod = MODULE_ART[module] ? Number(module) : null;
   return(
     <div style={{position:"sticky",top:0,zIndex:200,background:`${C.bg}ee`,backdropFilter:"blur(20px)",borderBottom:`1px solid ${C.border}`,padding:"11px 14px",display:"flex",alignItems:"center",gap:10}}>
       {onBack&&<button onClick={onBack} style={{background:"transparent",border:`1px solid ${C.border}`,borderRadius:8,padding:"4px 10px",color:C.gray,fontSize:12}}>←</button>}
-      <span style={{fontSize:18}}>{icons[module]}</span>
+      {artMod
+        ? <ModuleArt mod={artMod} size={28} color={col} style={{borderRadius:8,flexShrink:0}}/>
+        : <span style={{fontSize:18}}>{icons[module]}</span>}
       <span style={{fontFamily:"Impact,sans-serif",fontSize:16,letterSpacing:3,background:`linear-gradient(135deg,${col},${col}aa)`,WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"}}>{labels[module]}</span>
       <span style={{marginLeft:"auto",color:C.yellow,fontWeight:800,fontSize:14}}>⭐ {score}</span>
     </div>
@@ -648,7 +687,9 @@ function M1Home({onStart,playerName,onDevUnlock}){
         </div>
       )}
       <div style={{textAlign:"center"}}>
-        <div style={{fontSize:80,animation:"hb 1.4s ease infinite"}}>❤️</div>
+        <div style={{display:"flex",justifyContent:"center",marginBottom:10,animation:"hb 1.4s ease infinite"}}>
+          <ModuleArt mod={1} size={110} color={C.red}/>
+        </div>
         <div style={{fontFamily:"Impact,sans-serif",fontSize:44,letterSpacing:4,background:`linear-gradient(135deg,${C.red},${C.orange})`,WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent",lineHeight:1}}>PRESSÃO</div>
         <div style={{fontFamily:"Impact,sans-serif",fontSize:28,letterSpacing:8,color:C.gray,marginBottom:8}}>QUEST</div>
         <Tag label="6 Módulos" color={C.red}/>
@@ -658,10 +699,10 @@ function M1Home({onStart,playerName,onDevUnlock}){
           Um game completo sobre hipertensão em <strong style={{color:C.white}}>6 módulos</strong>: descubra seu risco, mapeie sua família, aprenda a prevenir, identifique sintomas e muito mais!
         </p>
       </div>
-      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:8}}>
-        {[["❤️","Módulo 1","Quiz de Risco",C.red],["🧬","Módulo 2","Família",C.amber],["🛡️","Módulo 3","Prevenção",C.green],["🔍","Módulo 4","Sintomas",C.red],["⚠️","Módulo 5","Consequências",C.orange],["🏥","Módulo 6","Como Ajudar",C.teal]].map(([ic,m,sub,col])=>(
-          <div key={m} style={{background:C.surface,border:`1px solid ${col}22`,borderRadius:12,padding:"10px 6px",textAlign:"center"}}>
-            <div style={{fontSize:22}}>{ic}</div>
+      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:10}}>
+        {[[1,"Módulo 1","Quiz de Risco",C.red],[2,"Módulo 2","Família",C.amber],[3,"Módulo 3","Prevenção",C.green],[4,"Módulo 4","Sintomas",C.red],[5,"Módulo 5","Consequências",C.orange],[6,"Módulo 6","Como Ajudar",C.teal]].map(([mod,m,sub,col])=>(
+          <div key={m} style={{background:C.surface,border:`1px solid ${col}33`,borderRadius:14,padding:"8px 6px 10px",textAlign:"center",overflow:"hidden",boxShadow:`0 0 18px ${col}12`}}>
+            <ModuleArt mod={mod} size={72} color={col} style={{margin:"0 auto 6px",borderRadius:12}}/>
             <div style={{color:col,fontWeight:800,fontSize:11}}>{m}</div>
             <div style={{color:C.grayDk,fontSize:10}}>{sub}</div>
           </div>
@@ -857,7 +898,7 @@ function M1Result({answers,score,risk,playerName,onNext,questions}){
             <div style={{color:prof.color,fontWeight:800,fontSize:13,marginBottom:6}}>💡 O que fazer agora:</div>
             <p style={{color:C.grayLt,fontSize:14,margin:0,lineHeight:1.6}}>{prof.tip}</p>
           </div>
-          <UnlockCard icon="🔓" title="MÓDULO 2 DESBLOQUEADO!" body="Agora mapeie sua família e descubra o risco genético que você carrega!" color={C.amber}>
+          <UnlockCard mod={2} icon="🔓" title="MÓDULO 2 DESBLOQUEADO!" body="Agora mapeie sua família e descubra o risco genético que você carrega!" color={C.amber}>
             <Btn onClick={onNext} color={C.amber} size="lg" style={{width:"100%",color:"#000"}}>🧬 MISSÃO FAMÍLIA →</Btn>
           </UnlockCard>
         </>
@@ -877,10 +918,13 @@ function M2Selector({members,onEdit,onFinish}){
   const pts=Math.min(60,configured*10)+Math.min(40,withFactors*8);
   return(
     <div style={{padding:"16px",display:"flex",flexDirection:"column",gap:16,animation:"fadeUp .4s ease"}}>
-      <div>
-        <Tag label="Módulo 2" color={C.amber}/>
-        <div style={{fontFamily:"Impact,sans-serif",fontSize:22,color:C.white,letterSpacing:2,marginTop:6}}>MISSÃO FAMÍLIA</div>
-        <div style={{color:C.gray,fontSize:13,marginTop:4}}>Selecione um familiar para informar os fatores de saúde dele</div>
+      <div style={{display:"flex",alignItems:"center",gap:14}}>
+        <ModuleArt mod={2} size={72} color={C.amber}/>
+        <div>
+          <Tag label="Módulo 2" color={C.amber}/>
+          <div style={{fontFamily:"Impact,sans-serif",fontSize:22,color:C.white,letterSpacing:2,marginTop:6}}>MISSÃO FAMÍLIA</div>
+          <div style={{color:C.gray,fontSize:13,marginTop:4}}>Selecione um familiar para informar os fatores de saúde dele</div>
+        </div>
       </div>
       {configured>0&&(
         <div style={{background:`${C.amber}11`,border:`1px solid ${C.amber}44`,borderRadius:12,padding:"10px 14px",display:"flex",alignItems:"center",gap:10}}>
@@ -1039,7 +1083,7 @@ function M2Tree({members,onEdit,onFinish,playerRisk,extraMembers}){
           </div>
         </div>
       ))}
-      <UnlockCard icon="🔓" title="MÓDULO 3 DESBLOQUEADO!" body="Hora de lutar contra a hipertensão! Prove que sabe como se prevenir." color={C.green}>
+      <UnlockCard mod={3} icon="🔓" title="MÓDULO 3 DESBLOQUEADO!" body="Hora de lutar contra a hipertensão! Prove que sabe como se prevenir." color={C.green}>
         <Btn onClick={onFinish} color={C.green} size="lg" style={{width:"100%",color:"#000"}}>🛡️ BATALHA DA PREVENÇÃO →</Btn>
       </UnlockCard>
     </div>
@@ -1054,7 +1098,9 @@ function M3Intro({playerRisk,onStart}){
   return(
     <div style={{padding:"20px 16px",display:"flex",flexDirection:"column",gap:20,animation:"fadeUp .4s ease"}}>
       <div style={{textAlign:"center"}}>
-        <div style={{fontSize:72,animation:"float 2s ease infinite"}}>🛡️</div>
+        <div style={{display:"flex",justifyContent:"center",marginBottom:12,animation:"float 2s ease infinite"}}>
+          <ModuleArt mod={3} size={160} color={C.green}/>
+        </div>
         <div style={{fontFamily:"Impact,sans-serif",fontSize:34,letterSpacing:4,background:`linear-gradient(135deg,${C.green},${C.teal})`,WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent",lineHeight:1}}>BATALHA DA</div>
         <div style={{fontFamily:"Impact,sans-serif",fontSize:34,letterSpacing:4,color:C.white}}>PREVENÇÃO</div>
         <div style={{color:C.gray,fontSize:14,marginTop:8}}>Módulo 3 · O mais desafiador</div>
@@ -1458,7 +1504,9 @@ function M3Result({responses,score,prevScore,playerName,familyRisk,personalRisk,
     <div style={{padding:"16px",display:"flex",flexDirection:"column",gap:18,animation:"fadeUp .4s ease"}}>
       {/* Hero */}
       <div style={{textAlign:"center",background:`${gradeColor}11`,border:`1px solid ${gradeColor}33`,borderRadius:20,padding:"24px 16px",boxShadow:`0 0 40px ${gradeColor}18`}}>
-        <div style={{fontSize:64,marginBottom:8}}>{hitCount>=6?"🏆":hitCount>=4?"🛡️":hitCount>=2?"⚔️":"💪"}</div>
+        <div style={{display:"flex",justifyContent:"center",marginBottom:10}}>
+          <ModuleArt mod={3} size={110} color={C.green}/>
+        </div>
         <div style={{fontFamily:"Impact,sans-serif",fontSize:56,color:gradeColor,filter:`drop-shadow(0 0 14px ${gradeColor})`,lineHeight:1}}>{grade}</div>
         <div style={{fontFamily:"Impact,sans-serif",fontSize:20,color:C.white,letterSpacing:2,margin:"10px 0 6px"}}>
           {hitCount>=6?"MESTRE DA PREVENÇÃO":hitCount>=4?"GUARDIÃO DA SAÚDE":hitCount>=2?"APRENDIZ CONSCIENTE":"INICIANTE"}
@@ -1530,7 +1578,9 @@ function M3Result({responses,score,prevScore,playerName,familyRisk,personalRisk,
           </div>
 
           <div style={{display:"flex",flexDirection:"column",gap:10}}>
-            <Btn onClick={onNext} color={C.purple} size="lg" style={{width:"100%"}}>🔍 MÓDULO 4 — CAÇADOR DE SINTOMAS →</Btn>
+            <UnlockCard mod={4} icon="🔓" title="MÓDULO 4 DESBLOQUEADO!" body="Agora caçe os sintomas reais da hipertensão severa." color={C.red}>
+              <Btn onClick={onNext} color={C.red} size="lg" style={{width:"100%"}}>🔍 MÓDULO 4 — CAÇADOR DE SINTOMAS →</Btn>
+            </UnlockCard>
           </div>
           <p style={{color:C.grayDk,fontSize:11,textAlign:"center"}}>⚕️ SBC 2020 · AHA Pediatric Hypertension · WHO Prevention Guidelines</p>
         </>
@@ -1568,7 +1618,9 @@ function M4Intro({onStart}){
   return(
     <div style={{padding:"16px",display:"flex",flexDirection:"column",gap:20,animation:"fadeUp .4s ease"}}>
       <div style={{textAlign:"center",background:`${C.red}11`,border:`1px solid ${C.red}33`,borderRadius:20,padding:"28px 20px",boxShadow:`0 0 50px ${C.red}15`}}>
-        <div style={{fontSize:64,marginBottom:12,animation:"float 3s ease infinite"}}>🔍</div>
+        <div style={{display:"flex",justifyContent:"center",marginBottom:14,animation:"float 3s ease infinite"}}>
+          <ModuleArt mod={4} size={150} color={C.red}/>
+        </div>
         <div style={{fontFamily:"Impact,sans-serif",fontSize:13,letterSpacing:4,color:C.red,marginBottom:8}}>MÓDULO 4</div>
         <div style={{fontFamily:"Impact,sans-serif",fontSize:32,color:C.white,lineHeight:1.1,marginBottom:12}}>CAÇADOR DE SINTOMAS</div>
         <p style={{color:C.grayLt,fontSize:14,lineHeight:1.7}}>
@@ -1692,9 +1744,11 @@ function M4Result({score,perfect,totalScore,playerName,onNext,onRestart}){
   useEffect(()=>{if(perfect)SFX.combo();else SFX.levelUp();const t1=setTimeout(()=>setPhase(1),600),t2=setTimeout(()=>setPhase(2),1400);return()=>{clearTimeout(t1);clearTimeout(t2);};},[]);
   return(
     <div style={{padding:"16px",display:"flex",flexDirection:"column",gap:18,animation:"fadeUp .4s ease"}}>
-      <div style={{textAlign:"center",background:`${C.purple}11`,border:`1px solid ${C.purple}33`,borderRadius:20,padding:"28px 20px",boxShadow:`0 0 40px ${C.purple}18`}}>
-        <div style={{fontSize:64,marginBottom:8}}>{perfect?"🏆":"🔍"}</div>
-        <div style={{fontFamily:"Impact,sans-serif",fontSize:13,letterSpacing:4,color:C.purple,marginBottom:6}}>JORNADA COMPLETA</div>
+      <div style={{textAlign:"center",background:`${C.red}11`,border:`1px solid ${C.red}33`,borderRadius:20,padding:"28px 20px",boxShadow:`0 0 40px ${C.red}18`}}>
+        <div style={{display:"flex",justifyContent:"center",marginBottom:10}}>
+          <ModuleArt mod={4} size={110} color={C.red}/>
+        </div>
+        <div style={{fontFamily:"Impact,sans-serif",fontSize:13,letterSpacing:4,color:C.red,marginBottom:6}}>JORNADA COMPLETA</div>
         <div style={{fontFamily:"Impact,sans-serif",fontSize:28,color:C.white,lineHeight:1.1,marginBottom:8}}>
           {perfect?"EXPERT EM SINTOMAS!":"INVESTIGAÇÃO CONCLUÍDA"}
         </div>
@@ -1726,7 +1780,9 @@ function M4Result({score,perfect,totalScore,playerName,onNext,onRestart}){
           </p>
         </div>
       )}
-      <Btn onClick={onNext} color={C.orange} size="lg" style={{width:"100%"}}>⚠️ MÓDULO 5 — CONSEQUÊNCIAS →</Btn>
+      <UnlockCard mod={5} icon="🔓" title="MÓDULO 5 DESBLOQUEADO!" body="Três histórias reais. Suas decisões determinam o que acontece." color={C.orange}>
+        <Btn onClick={onNext} color={C.orange} size="lg" style={{width:"100%"}}>⚠️ MÓDULO 5 — CONSEQUÊNCIAS →</Btn>
+      </UnlockCard>
     </div>
   );
 }
@@ -1881,9 +1937,11 @@ const M5_SCENARIOS_BANK=[
 function M5Intro({onStart}){
   return(
     <div style={{padding:"16px",display:"flex",flexDirection:"column",gap:20,animation:"fadeUp .4s ease"}}>
-      <div style={{textAlign:"center",background:`${C.red}11`,border:`1px solid ${C.red}33`,borderRadius:20,padding:"28px 20px",boxShadow:`0 0 50px ${C.red}15`}}>
-        <div style={{fontSize:64,marginBottom:12,animation:"float 3s ease infinite"}}>💀</div>
-        <div style={{fontFamily:"Impact,sans-serif",fontSize:13,letterSpacing:4,color:C.red,marginBottom:8}}>MÓDULO 5</div>
+      <div style={{textAlign:"center",background:`${C.orange}11`,border:`1px solid ${C.orange}33`,borderRadius:20,padding:"28px 20px",boxShadow:`0 0 50px ${C.orange}15`}}>
+        <div style={{display:"flex",justifyContent:"center",marginBottom:14,animation:"float 3s ease infinite"}}>
+          <ModuleArt mod={5} size={150} color={C.orange}/>
+        </div>
+        <div style={{fontFamily:"Impact,sans-serif",fontSize:13,letterSpacing:4,color:C.orange,marginBottom:8}}>MÓDULO 5</div>
         <div style={{fontFamily:"Impact,sans-serif",fontSize:30,color:C.white,lineHeight:1.1,marginBottom:12}}>CONSEQUÊNCIAS REAIS</div>
         <p style={{color:C.grayLt,fontSize:14,lineHeight:1.7}}>
           Três histórias reais. Suas decisões determinam o que acontece.<br/><br/>
@@ -2017,7 +2075,9 @@ function M5Result({score,totalDamage,totalScore,onNext}){
   return(
     <div style={{padding:"16px",display:"flex",flexDirection:"column",gap:18,animation:"fadeUp .4s ease"}}>
       <div style={{textAlign:"center",background:`${dmgColor}11`,border:`2px solid ${dmgColor}33`,borderRadius:20,padding:"28px 20px"}}>
-        <div style={{fontSize:56,marginBottom:8}}>💀</div>
+        <div style={{display:"flex",justifyContent:"center",marginBottom:10}}>
+          <ModuleArt mod={5} size={110} color={C.orange}/>
+        </div>
         <div style={{fontFamily:"Impact,sans-serif",fontSize:13,letterSpacing:4,color:dmgColor,marginBottom:6}}>RELATÓRIO DE DANO</div>
         <div style={{fontFamily:"Impact,sans-serif",fontSize:48,color:dmgColor,lineHeight:1,marginBottom:4}}>{totalDamage}%</div>
         <div style={{fontFamily:"Impact,sans-serif",fontSize:16,color:dmgColor,marginBottom:12}}>{dmgLabel}</div>
@@ -2040,7 +2100,9 @@ function M5Result({score,totalDamage,totalScore,onNext}){
           </div>
         </div>
       )}
-      <Btn onClick={onNext} color={C.teal} size="lg" style={{width:"100%",color:"#000"}}>🌍 MÓDULO 6 — AGIR NA FAMÍLIA →</Btn>
+      <UnlockCard mod={6} icon="🔓" title="MÓDULO 6 DESBLOQUEADO!" body="Hora de agir: monte o plano de ação para ajudar sua família." color={C.teal}>
+        <Btn onClick={onNext} color={C.teal} size="lg" style={{width:"100%",color:"#000"}}>🌍 MÓDULO 6 — AGIR NA FAMÍLIA →</Btn>
+      </UnlockCard>
     </div>
   );
 }
@@ -2061,7 +2123,9 @@ function M6Intro({onStart}){
   return(
     <div style={{padding:"16px",display:"flex",flexDirection:"column",gap:20,animation:"fadeUp .4s ease"}}>
       <div style={{textAlign:"center",background:`${C.teal}11`,border:`1px solid ${C.teal}33`,borderRadius:20,padding:"28px 20px",boxShadow:`0 0 50px ${C.teal}15`}}>
-        <div style={{fontSize:64,marginBottom:12,animation:"float 3s ease infinite"}}>🏥</div>
+        <div style={{display:"flex",justifyContent:"center",marginBottom:14,animation:"float 3s ease infinite"}}>
+          <ModuleArt mod={6} size={150} color={C.teal}/>
+        </div>
         <div style={{fontFamily:"Impact,sans-serif",fontSize:13,letterSpacing:4,color:C.teal,marginBottom:8}}>MÓDULO 6</div>
         <div style={{fontFamily:"Impact,sans-serif",fontSize:30,color:C.white,lineHeight:1.1,marginBottom:12}}>COMO AJUDAR MINHA FAMÍLIA</div>
         <p style={{color:C.grayLt,fontSize:14,lineHeight:1.7}}>
