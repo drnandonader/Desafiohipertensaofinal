@@ -196,19 +196,56 @@ const QUIZ_QUESTIONS_BANK = [
    opts:[{t:"Repetiria e procuraria orientação",pts:0,risk:0},{t:"Avisaria alguém, mas sem pressa",pts:6,risk:4},{t:"Ignoraria se eu estivesse bem",pts:18,risk:13},{t:"Tomaria remédio de outra pessoa",pts:32,risk:24}]},
   {id:45,cat:"🩺 Saúde",q:"Você sabe onde medir pressão perto de casa?",sub:"UBS, farmácia e ações de saúde podem ajudar",
    opts:[{t:"Sim, sei exatamente onde",pts:0,risk:0},{t:"Tenho uma ideia",pts:5,risk:3},{t:"Não sei direito",pts:14,risk:9},{t:"Nunca pensei nisso",pts:22,risk:15}]},
+
+  // ── Anabolizantes / estimulantes ─────────────────────────────────────────
+  {id:46,cat:"💉 Anabolizantes",q:"Você já usou ou pensou em usar anabolizante para 'secar' ou ganhar músculo?",sub:"Anabolizantes podem elevar pressão e prejudicar coração/fígado",
+   opts:[{t:"Nunca usei e não penso nisso",pts:0,risk:0},{t:"Já pensei, mas não usei",pts:8,risk:5},{t:"Usei poucas vezes",pts:24,risk:18},{t:"Uso ou usaria com frequência",pts:36,risk:30}]},
+  {id:47,cat:"💉 Anabolizantes",q:"Alguém já te ofereceu anabolizante, 'bomba' ou ciclo sem receita?",sub:"Oferta informal é comum e perigosa na adolescência",
+   opts:[{t:"Nunca me ofereceram",pts:0,risk:0},{t:"Já ouvi falar, mas recusei",pts:6,risk:3},{t:"Já fiquei em dúvida",pts:16,risk:12},{t:"Já aceitei ou quase aceitei",pts:30,risk:24}]},
+  {id:48,cat:"💉 Anabolizantes",q:"O que você acha sobre usar anabolizante sem orientação médica?",sub:"Sem acompanhamento o risco cardiovascular sobe muito",
+   opts:[{t:"É perigoso e eu evito",pts:0,risk:0},{t:"Só usaria com médico",pts:6,risk:4},{t:"Se der resultado rápido, vale a pena",pts:22,risk:16},{t:"Todo mundo usa, não deve ser tão ruim",pts:34,risk:28}]},
+  {id:49,cat:"💉 Anabolizantes",q:"Você usa ou usaria 'termogênico' / estimulante forte para emagrecer?",sub:"Muitos elevam batimentos e pressão arterial",
+   opts:[{t:"Não uso esse tipo de produto",pts:0,risk:0},{t:"Usei 1–2 vezes",pts:10,risk:7},{t:"Uso em fases de dieta",pts:22,risk:16},{t:"Uso com frequência",pts:34,risk:26}]},
+  {id:50,cat:"💉 Anabolizantes",q:"Se um amigo quiser começar anabolizante por conta própria, o que você faria?",sub:"Rede de apoio também protege saúde cardiovascular",
+   opts:[{t:"Desencorajaria e sugeriria falar com profissional",pts:0,risk:0},{t:"Diria para pesquisar bem",pts:8,risk:5},{t:"Acharia normal e não interferiria",pts:18,risk:13},{t:"Ajudaria a conseguir ou usaria junto",pts:32,risk:25}]},
+  // ── Mais hábitos / risco ─────────────────────────────────────────────────
+  {id:51,cat:"🍔 Alimentação",q:"Com que frequência você come embutidos (salsicha, mortadela, bacon)?",sub:"Embutidos costumam ter muito sódio oculto",
+   opts:[{t:"Raramente ou nunca",pts:0,risk:0},{t:"1–2x por semana",pts:8,risk:5},{t:"Quase todo dia",pts:20,risk:14},{t:"Várias vezes por dia",pts:30,risk:22}]},
+  {id:52,cat:"🧂 Sal",q:"Você costuma pedir comida com 'mais sal' ou bem temperada de sal?",sub:"Preferência por sal intensifica risco ao longo do tempo",
+   opts:[{t:"Peço sem sal extra",pts:0,risk:0},{t:"Às vezes peço um pouco",pts:8,risk:5},{t:"Quase sempre peço mais sal",pts:20,risk:14},{t:"Sem sal extra a comida 'não tem gosto'",pts:30,risk:22}]},
+  {id:53,cat:"🏃 Exercício",q:"Depois de treinar, você usa estimulante ou anabolizante 'pra recuperar'?",sub:"Recuperação não precisa de substância que sobe pressão",
+   opts:[{t:"Não uso nada disso",pts:0,risk:0},{t:"Só proteína/comida normal",pts:4,risk:2},{t:"Já usei estimulante pós-treino",pts:18,risk:13},{t:"Uso estimulante/anabolizante com frequência",pts:34,risk:26}]},
+  {id:54,cat:"😴 Sono",q:"Você usa remédio para dormir ou ficar acordado sem orientação?",sub:"Automedicação bagunça sono e pode afetar pressão",
+   opts:[{t:"Não uso",pts:0,risk:0},{t:"Já usei uma vez",pts:8,risk:5},{t:"Uso em semanas de prova",pts:18,risk:13},{t:"Uso com frequência",pts:28,risk:20}]},
+  {id:55,cat:"📱 Tela",q:"Quantas horas seguidas você fica no jogo/celular sem levantar?",sub:"Maratonas sentado somam sedentarismo",
+   opts:[{t:"No máximo 1 hora",pts:0,risk:0},{t:"2–3 horas",pts:8,risk:5},{t:"4–5 horas",pts:18,risk:13},{t:"6 horas ou mais",pts:28,risk:20}]},
+  {id:56,cat:"😤 Estresse",q:"Você já sentiu coração acelerado por ansiedade ou estimulante?",sub:"Palpitação + estimulante merece atenção",
+   opts:[{t:"Raramente ou nunca",pts:0,risk:0},{t:"Às vezes, sem estimulante",pts:8,risk:5},{t:"Já, depois de energético/pré-treino",pts:20,risk:15},{t:"Acontece com frequência",pts:30,risk:22}]},
+  {id:57,cat:"⚖️ Peso",q:"Você já fez dieta radical ou jejum extremo para emagrecer rápido?",sub:"Dietas extremas estressam o corpo e a pressão",
+   opts:[{t:"Não, evito extremos",pts:0,risk:0},{t:"Já tentei por poucos dias",pts:8,risk:5},{t:"Faço com alguma frequência",pts:18,risk:13},{t:"É meu padrão principal",pts:28,risk:20}]},
+  {id:58,cat:"🧬 Família",q:"Alguém na família usa remédio contínuo para pressão?",sub:"Tratamento familiar é pista de risco herdado e de cuidado",
+   opts:[{t:"Não que eu saiba",pts:0,risk:0},{t:"Parente distante",pts:6,risk:4},{t:"Avô/avó ou tio/tia",pts:14,risk:10},{t:"Pai, mãe ou irmão/irmã",pts:24,risk:18}]},
+  {id:59,cat:"🥤 Bebidas",q:"Você mistura energético com exercício intenso?",sub:"Cafeína + esforço pode elevar batimentos e pressão",
+   opts:[{t:"Nunca",pts:0,risk:0},{t:"Já fiz uma ou duas vezes",pts:10,risk:7},{t:"Faço em treinos fortes",pts:22,risk:16},{t:"Faço quase sempre",pts:34,risk:26}]},
+  {id:60,cat:"🩺 Saúde",q:"Você já sentiu dor de cabeça forte na nuca e ignorou?",sub:"Pode ser alerta — especialmente com outros sintomas",
+   opts:[{t:"Não costuma acontecer / procuro ajuda se precisar",pts:0,risk:0},{t:"Já senti e contei para um adulto",pts:6,risk:3},{t:"Já ignorei algumas vezes",pts:16,risk:11},{t:"Ignoro sempre e sigo o dia",pts:28,risk:20}]},
+
 ];
 
 // Sorteia array sem mutar o original
 function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 
-// Seleciona 10 perguntas equilibradas (1–2 por categoria)
+// Seleciona 10 perguntas equilibradas (1 por categoria; se >10 cats, sorteia quais entram)
 function pickQuizQuestions(){
   const byCat={};
   QUIZ_QUESTIONS_BANK.forEach(q=>{if(!byCat[q.cat])byCat[q.cat]=[];byCat[q.cat].push(q);});
-  const cats=Object.keys(byCat);
+  const cats=shuffle(Object.keys(byCat));
   const picked=[];
-  // 1 de cada categoria (10 categorias = 10 perguntas)
   cats.forEach(cat=>{const pool=shuffle(byCat[cat]);picked.push(pool[0]);});
+  if(picked.length<10){
+    const rest=shuffle(QUIZ_QUESTIONS_BANK.filter(q=>!picked.includes(q)));
+    while(picked.length<10&&rest.length)picked.push(rest.shift());
+  }
   return shuffle(picked).slice(0,10);
 }
 
@@ -406,7 +443,132 @@ const PREVENTION_CHALLENGES = [
     tip: "💡 Conteúdo educativo nas redes sociais é uma das formas mais eficazes de prevenção em saúde para adolescentes!",
     perfect: "🏆 Agente de saúde em ação!",
   },
+  {
+    id: 8,
+    type: "open",
+    icon: "💉",
+    category: "Anabolizantes",
+    categoryColor: C.red,
+    question: "Como você protegeria sua pressão longe de anabolizantes e 'bombas'?",
+    subtitle: "O que faria se alguém oferecesse ciclo sem receita?",
+    hint: "Pense em recusar, buscar profissional, não compartilhar...",
+    keywords: ["anabolizante","anabolizantes","bomba","ciclo","recusar","não usar","médico","profissional","perigoso","pressão","coração","orientação","sem receita","evitar","não aceitar","academia","coach","personal"],
+    minKeywords: 1,
+    points: 25,
+    bonusKeywords: ["anabolizante","médico","recusar","orientação","sem receita"],
+    bonusPoints: 10,
+    tip: "💡 Anabolizantes sem acompanhamento podem elevar a PA, sobrecarregar o coração e trazer danos hepáticos.",
+    perfect: "🏆 Decisão segura: longe de ciclo informal!",
+  },
+  {
+    id: 9,
+    type: "open",
+    icon: "🥤",
+    category: "Energéticos",
+    categoryColor: C.purple,
+    question: "Como reduzir o risco dos energéticos na sua rotina?",
+    subtitle: "Estudo, treino e festa sem disparar a pressão.",
+    hint: "Água, sono, limitar cafeína, não misturar com exercício extremo...",
+    keywords: ["energético","cafeína","água","sono","limitar","reduzir","evitar","pré-treino","estimulante","misturar","exercício","noite","prova","estudar"],
+    minKeywords: 1,
+    points: 25,
+    bonusKeywords: ["energético","cafeína","água","evitar","limitar"],
+    bonusPoints: 10,
+    tip: "💡 Dois energéticos em sequência podem disparar batimentos, ansiedade e pressão — especialmente em adolescentes.",
+    perfect: "🏆 Estratégia sem estimulante desnecessário!",
+  },
+  {
+    id: 10,
+    type: "open",
+    icon: "🧂",
+    category: "Sódio oculto",
+    categoryColor: C.amber,
+    question: "Como você cortaria sódio escondido nos industrializados?",
+    subtitle: "Miojo, embutidos, molhos e temperos prontos.",
+    hint: "Rótulo, tempero natural, menos embutido...",
+    keywords: ["sódio","sal","rótulo","miojo","embutido","temperos","alho","cebola","ervas","industrializado","ultraprocessado","menos sal","molho","shoyu"],
+    minKeywords: 1,
+    points: 25,
+    bonusKeywords: ["sódio","rótulo","temperos","embutido","miojo"],
+    bonusPoints: 10,
+    tip: "💡 Grande parte do sódio não vem do saleiro — vem de produtos prontos.",
+    perfect: "🏆 Você caça sódio oculto como um pro!",
+  },
+  {
+    id: 11,
+    type: "open",
+    icon: "🎮",
+    category: "Sedentarismo digital",
+    categoryColor: C.navy,
+    question: "Como jogar ou usar tela sem virar risco cardiovascular?",
+    subtitle: "Pausas, água, postura e horário.",
+    hint: "Levantar a cada hora, hidratar, não virar a noite...",
+    keywords: ["pausa","pausas","levantar","água","hidratar","sono","horário","caminhar","alongar","tela","jogo","sentado","intervalo","1 hora"],
+    minKeywords: 1,
+    points: 25,
+    bonusKeywords: ["pausa","levantar","água","sono","1 hora"],
+    bonusPoints: 10,
+    tip: "💡 O problema não é jogar — é horas sentado + sal + pouco sono.",
+    perfect: "🏆 Game com pausa = coração no modo fácil!",
+  },
+  {
+    id: 12,
+    type: "open",
+    icon: "🧠",
+    category: "Saúde mental",
+    categoryColor: C.purple,
+    question: "Como cuidar da pressão emocional para proteger o coração?",
+    subtitle: "Ansiedade, bullying e sobrecarga escolar.",
+    hint: "Conversar, respirar, pedir ajuda, terapia...",
+    keywords: ["conversar","ajuda","adulto","psicólogo","respiração","ansiedade","estresse","bullying","apoio","escola","família","terapia","confiança"],
+    minKeywords: 1,
+    points: 25,
+    bonusKeywords: ["psicólogo","conversar","ansiedade","apoio","respiração"],
+    bonusPoints: 10,
+    tip: "💡 Estresse crônico eleva cortisol e pode manter a pressão mais alta.",
+    perfect: "🏆 Coração e mente no mesmo time!",
+  },
+  {
+    id: 13,
+    type: "open",
+    icon: "🏥",
+    category: "UBS e SUS",
+    categoryColor: C.teal,
+    question: "Como usar a UBS/SUS para prevenir hipertensão na prática?",
+    subtitle: "Medir pressão, check-up e levar a família.",
+    hint: "Posto de saúde, medição gratuita, acompanhamento...",
+    keywords: ["UBS","SUS","posto","medir","pressão","gratuito","família","consulta","check-up","farmácia","acompanhamento","saúde"],
+    minKeywords: 1,
+    points: 30,
+    bonusKeywords: ["UBS","SUS","medir","pressão","check-up"],
+    bonusPoints: 15,
+    tip: "💡 UBS mede pressão de graça no Brasil — dá para ir com a família.",
+    perfect: "🏆 Cidadão que usa o SUS com inteligência!",
+  },
+  {
+    id: 14,
+    type: "open",
+    icon: "🏋️",
+    category: "Treino seguro",
+    categoryColor: C.orange,
+    question: "Como montar um treino que fortalece sem sabotagem cardiovascular?",
+    subtitle: "Sem anabolizante, sem excesso de estimulante.",
+    hint: "Progressão, professor, alimentação, descanso...",
+    keywords: ["treino","progressão","professor","educador físico","descanso","sono","alimentação","água","sem anabolizante","sem estimulante","técnica","aquecimento"],
+    minKeywords: 1,
+    points: 25,
+    bonusKeywords: ["educador físico","progressão","sem anabolizante","descanso"],
+    bonusPoints: 10,
+    tip: "💡 Resultado sustentável vem de treino + sono + comida — não de ciclo informal.",
+    perfect: "🏆 Treino inteligente > atalho perigoso!",
+  },
 ];
+
+// Quantos desafios jogar por partida (sorteados do banco)
+const M3_CHALLENGES_PER_GAME = 7;
+function pickPreventionChallenges(){
+  return shuffle(PREVENTION_CHALLENGES).slice(0, Math.min(M3_CHALLENGES_PER_GAME, PREVENTION_CHALLENGES.length));
+}
 
 // Aliados especiais — cartas desbloqueáveis
 const ALLIES = [
@@ -1269,6 +1431,125 @@ const M3_PLAN_DECKS={
       {label:"Porque curtida importa mais que cuidado",detail:"Objetivo é saúde real",ok:false},
     ],
   },
+  8:{
+    action:[
+      {label:"Recusar anabolizante e buscar orientação profissional",detail:"Sem ciclo informal",ok:true,bonus:true},
+      {label:"Aceitar 'só um ciclo curto'",detail:"Mesmo curto pode subir pressão",ok:false},
+      {label:"Comprar bomba por indicação de amigo",detail:"Sem receita = alto risco",ok:false},
+    ],
+    frequency:[
+      {label:"Nunca usar sem médico",detail:"Regra de ouro",ok:true,bonus:true},
+      {label:"Usar só antes de campeonato",detail:"Atalho perigoso",ok:false},
+      {label:"Usar quando a academia pressionar",detail:"Pressão social ≠ indicação clínica",ok:false},
+    ],
+    reason:[
+      {label:"Anabolizante pode elevar PA e sobrecarregar o coração",detail:"Risco cardiovascular real",ok:true,bonus:true},
+      {label:"Porque deixa a pressão mais estável",detail:"Falso e perigoso",ok:false},
+      {label:"Porque só faz mal depois dos 40",detail:"Adolescente também sofre efeito",ok:false},
+    ],
+  },
+  9:{
+    action:[
+      {label:"Trocar energético por água e dormir melhor",detail:"Menos cafeína, mais recuperação",ok:true,bonus:true},
+      {label:"Dobrar o energético na semana de prova",detail:"Dispara batimentos e pressão",ok:false},
+      {label:"Misturar energético com treino pesado",detail:"Combinação de risco",ok:false},
+    ],
+    frequency:[
+      {label:"Evitar no dia a dia; no máximo raro",detail:"Limite claro",ok:true,bonus:true},
+      {label:"Todo dia antes da escola",detail:"Estimulante virando rotina",ok:false},
+      {label:"Sempre que sentir sono",detail:"Sono se resolve dormindo",ok:false},
+    ],
+    reason:[
+      {label:"Cafeína em excesso eleva frequência cardíaca e PA",detail:"Fisiologia correta",ok:true,bonus:true},
+      {label:"Porque energético hidrata melhor que água",detail:"Falso",ok:false},
+      {label:"Porque adolescente tolera qualquer dose",detail:"Não tolera sem risco",ok:false},
+    ],
+  },
+  10:{
+    action:[
+      {label:"Ler rótulo e trocar tempero pronto por ervas",detail:"Menos sódio oculto",ok:true,bonus:true},
+      {label:"Trocar sal por shoyu à vontade",detail:"Shoyu também tem sódio alto",ok:false},
+      {label:"Comer miojo todo dia sem o caldo",detail:"Ainda é ultraprocessado frequente",ok:false},
+    ],
+    frequency:[
+      {label:"Na maioria das compras e refeições",detail:"Hábito sustentável",ok:true,bonus:true},
+      {label:"Só quando o médico brigar",detail:"Prevenção chega tarde",ok:false},
+      {label:"Nunca olhar rótulo",detail:"Sódio passa batido",ok:false},
+    ],
+    reason:[
+      {label:"Sódio escondido eleva pressão sem você perceber",detail:"Conexão correta",ok:true,bonus:true},
+      {label:"Porque só o saleiro importa",detail:"Industrializados pesam mais",ok:false},
+      {label:"Porque adolescente não sente efeito do sal",detail:"Efeito acumula cedo",ok:false},
+    ],
+  },
+  11:{
+    action:[
+      {label:"Pausar a cada hora, beber água e alongar",detail:"Quebra sedentarismo",ok:true,bonus:true},
+      {label:"Jogar 6h seguidas sem levantar",detail:"Tela + imobilidade",ok:false},
+      {label:"Virar a noite na ranked",detail:"Sono e pressão sofrem",ok:false},
+    ],
+    frequency:[
+      {label:"Em toda sessão longa de tela",detail:"Regra prática",ok:true,bonus:true},
+      {label:"Só quando der dor de cabeça",detail:"Tarde demais",ok:false},
+      {label:"Nunca preciso pausar",detail:"Corpo precisa de movimento",ok:false},
+    ],
+    reason:[
+      {label:"Pausas reduzem tensão, sedentarismo e risco",detail:"Motivo certo",ok:true,bonus:true},
+      {label:"Porque ficar sentado treina o coração",detail:"Falso",ok:false},
+      {label:"Porque jogo substitui exercício",detail:"Não substitui",ok:false},
+    ],
+  },
+  12:{
+    action:[
+      {label:"Conversar com adulto de confiança e pedir apoio",detail:"Rede emocional protege",ok:true,bonus:true},
+      {label:"Guardar tudo e se isolar",detail:"Estresse cronifica",ok:false},
+      {label:"Usar estimulante para 'agitar e esquecer'",detail:"Piora ansiedade e PA",ok:false},
+    ],
+    frequency:[
+      {label:"Sempre que o estresse pesar",detail:"Pedir ajuda cedo",ok:true,bonus:true},
+      {label:"Só depois de crise forte",detail:"Prevenção emocional também conta",ok:false},
+      {label:"Nunca falar de sentimento",detail:"Silêncio aumenta carga",ok:false},
+    ],
+    reason:[
+      {label:"Estresse crônico eleva cortisol e pressão",detail:"Elo mente-coração",ok:true,bonus:true},
+      {label:"Porque saúde mental não mexe com pressão",detail:"Mexe sim",ok:false},
+      {label:"Porque aguentar sozinho fortalece o coração",detail:"Isolamento não é força",ok:false},
+    ],
+  },
+  13:{
+    action:[
+      {label:"Ir à UBS medir pressão e levar a família",detail:"Cuidado gratuito e acessível",ok:true,bonus:true},
+      {label:"Só ir ao hospital em emergência",detail:"Perde chance de prevenção",ok:false},
+      {label:"Ignorar porque 'posto é só para doente'",detail:"UBS também previne",ok:false},
+    ],
+    frequency:[
+      {label:"Pelo menos 1x ao ano ou com sintomas/alerta",detail:"Rotina preventiva",ok:true,bonus:true},
+      {label:"Nunca, se estiver se sentindo bem",detail:"HAS pode ser silenciosa",ok:false},
+      {label:"Só quando alguém da casa desmaiar",detail:"Tarde demais",ok:false},
+    ],
+    reason:[
+      {label:"Medir cedo descobre risco e abre acompanhamento",detail:"SUS como aliado",ok:true,bonus:true},
+      {label:"Porque UBS não mede pressão",detail:"Mede sim, de graça",ok:false},
+      {label:"Porque só particular serve",detail:"SUS cobre prevenção básica",ok:false},
+    ],
+  },
+  14:{
+    action:[
+      {label:"Treinar com progressão, sono e sem atalho químico",detail:"Ganho sustentável",ok:true,bonus:true},
+      {label:"Acelerar resultado com anabolizante",detail:"Atalho de alto risco",ok:false},
+      {label:"Treinar em jejum extremo + pré-treino forte",detail:"Estresse metabólico + estimulante",ok:false},
+    ],
+    frequency:[
+      {label:"3–5 sessões/semana com descanso",detail:"Frequência saudável",ok:true,bonus:true},
+      {label:"Todo dia sem descanso",detail:"Overtraining e estresse",ok:false},
+      {label:"Só quando quiser 'secar rápido'",detail:"Sem consistência",ok:false},
+    ],
+    reason:[
+      {label:"Treino + recuperação protege coração sem substâncias perigosas",detail:"Fórmula correta",ok:true,bonus:true},
+      {label:"Porque atalho químico é mais seguro que treino longo",detail:"Falso",ok:false},
+      {label:"Porque descanso atrapalha resultado",detail:"Descanso faz parte do treino",ok:false},
+    ],
+  },
 };
 
 const PLAN_GROUPS=[
@@ -1532,7 +1813,7 @@ function M3Result({responses,score,prevScore,playerName,familyRisk,personalRisk,
         <div style={{fontFamily:"Impact,sans-serif",fontSize:20,color:C.white,letterSpacing:2,margin:"10px 0 6px"}}>
           {hitCount>=6?"MESTRE DA PREVENÇÃO":hitCount>=4?"GUARDIÃO DA SAÚDE":hitCount>=2?"APRENDIZ CONSCIENTE":"INICIANTE"}
         </div>
-        <div style={{color:C.gray,fontSize:14}}>{hitCount}/{PREVENTION_CHALLENGES.length} desafios acertados</div>
+        <div style={{color:C.gray,fontSize:14}}>{hitCount}/{responses.length||PREVENTION_CHALLENGES.length} desafios acertados</div>
       </div>
 
       {phase>=1&&(
@@ -1544,7 +1825,7 @@ function M3Result({responses,score,prevScore,playerName,familyRisk,personalRisk,
           </div>
           <div style={{background:C.card,border:`1px solid ${gradeColor}33`,borderRadius:16,padding:"18px 12px",textAlign:"center"}}>
             <div style={{color:C.gray,fontSize:10,fontWeight:700,letterSpacing:2,marginBottom:6}}>DESAFIOS</div>
-            <div style={{fontFamily:"Impact,sans-serif",fontSize:44,color:gradeColor,lineHeight:1,filter:`drop-shadow(0 0 8px ${gradeColor})`}}><CountUp target={hitCount}/><span style={{fontSize:24,color:C.gray}}>/{PREVENTION_CHALLENGES.length}</span></div>
+            <div style={{fontFamily:"Impact,sans-serif",fontSize:44,color:gradeColor,lineHeight:1,filter:`drop-shadow(0 0 8px ${gradeColor})`}}><CountUp target={hitCount}/><span style={{fontSize:24,color:C.gray}}>/{responses.length||PREVENTION_CHALLENGES.length}</span></div>
             <div style={{color:C.gray,fontSize:12}}>acertados</div>
           </div>
         </div>
@@ -1801,7 +2082,7 @@ function M4Result({score,perfect,totalScore,playerName,onNext,onRestart}){
           </p>
         </div>
       )}
-      <UnlockCard mod={5} icon="🔓" title="MÓDULO 5 DESBLOQUEADO!" body="Três histórias reais. Suas decisões determinam o que acontece." color={C.orange}>
+      <UnlockCard mod={5} icon="🔓" title="MÓDULO 5 DESBLOQUEADO!" body="Histórias reais sorteadas. Suas decisões determinam o que acontece." color={C.orange}>
         <Btn onClick={onNext} color={C.orange} size="lg" style={{width:"100%"}}>⚠️ MÓDULO 5 — CONSEQUÊNCIAS →</Btn>
       </UnlockCard>
     </div>
@@ -1953,6 +2234,118 @@ const M5_SCENARIOS_BANK=[
         {t:"Comer miojo sem o caldo, mas todo dia",dmg:18,ok:false,fb:"⚠️ Ajuda um pouco, mas ainda mantém ultraprocessado como base da rotina."},
         {t:"Usar molho shoyu para substituir sal",dmg:30,ok:false,fb:"❌ Shoyu costuma ter muito sódio. A troca pode piorar."}]}],
    lesson:"Muito sódio não vem só do saleiro. Ele aparece em temperos prontos, embutidos, salgadinhos e refeições instantâneas."},
+  {id:"anabolico",icon:"💉",title:"Ciclo na Academia",color:C.red,
+   intro:"Diego, 17 anos. Um 'coach' da academia ofereceu anabolizante para secar em 8 semanas. Diego quer resultado rápido para o verão.",
+   steps:[
+     {sit:"O coach diz que 'todo mundo usa' e que a bomba é segura sem médico.",
+      choices:[
+        {t:"Aceitar o ciclo para emagrecer rápido",dmg:40,ok:false,fb:"❌ Anabolizante sem orientação pode elevar PA, prejudicar fígado e coração."},
+        {t:"Recusar e pedir plano com personal/nutri de verdade",dmg:0,ok:true,fb:"✅ Diego montou treino + alimentação. Em 3 meses mudou o shape sem risco químico."},
+        {t:"Usar só metade da dose 'para testar'",dmg:30,ok:false,fb:"⚠️ Dose menor ainda é substância sem controle. A PA dele subiu nas semanas seguintes."}]},
+     {sit:"Amigos zoam Diego por não aceitar. Ele precisa decidir o próximo passo.",
+      choices:[
+        {t:"Ceder à pressão do grupo",dmg:35,ok:false,fb:"❌ Pressão social não é indicação médica. O risco permanece."},
+        {t:"Conversar com adulto/profissional de saúde",dmg:0,ok:true,fb:"✅ Apoio reforçou a escolha segura e afastou o 'coach' irregular."},
+        {t:"Comprar termogênico forte no lugar",dmg:25,ok:false,fb:"⚠️ Estimulante forte também pode disparar batimentos e pressão."}]}],
+   lesson:"Anabolizante e estimulante sem receita não são atalho de shape — são risco cardiovascular real."},
+  {id:"fest_alcool",icon:"🍺",title:"Festa e Bebida",color:C.orange,
+   intro:"Marina, 16 anos, vai a uma festa. Oferecem bebida + energético. Ela já está ansiosa por causa de prova.",
+   steps:[
+     {sit:"Alguém entrega um copo e diz que 'é só para animar'.",
+      choices:[
+        {t:"Beber o mix de álcool e energético",dmg:35,ok:false,fb:"❌ A mistura mascara embriaguez e pode elevar batimentos e pressão."},
+        {t:"Recusar e ficar com água",dmg:0,ok:true,fb:"✅ Marina curtiu a festa sem risco extra no coração."},
+        {t:"Beber só o energético, sem álcool",dmg:18,ok:false,fb:"⚠️ Melhor que misturar, mas cafeína alta ainda pode acelerar o coração."}]},
+     {sit:"Uma amiga passa mal: coração acelerado e dor de cabeça.",
+      choices:[
+        {t:"Deixar dormir no sofá e 'passar'",dmg:30,ok:false,fb:"❌ Sintomas + estimulante pedem atenção de adulto/ajuda."},
+        {t:"Chamar um adulto e monitorar sinais",dmg:0,ok:true,fb:"✅ A amiga foi avaliada a tempo. Decisão responsável."},
+        {t:"Dar café para 'acordar'",dmg:25,ok:false,fb:"⚠️ Mais estimulante piora taquicardia."}]}],
+   lesson:"Álcool + energético é combinação de risco. Em festa, água e limite protegem."},
+  {id:"vape_fumo",icon:"🚬",title:"Vape na Escola",color:C.red,
+   intro:"Rafa, 15 anos, começou a usar vape nos intervalos. Diz que 'não é cigarro'. Sente tontura depois de usar.",
+   steps:[
+     {sit:"Amigos oferecem um trago rápido antes da prova.",
+      choices:[
+        {t:"Aceitar para 'acalmar o nervoso'",dmg:30,ok:false,fb:"❌ Nicotina contrai vasos e pode elevar a pressão — piora ansiedade depois."},
+        {t:"Recusar e usar respiração/conversa",dmg:0,ok:true,fb:"✅ Rafa enfrentou a prova sem nicotina. Menos taquicardia."},
+        {t:"Trocar vape por energético",dmg:20,ok:false,fb:"⚠️ Troca ruim: outro estimulante no lugar."}]},
+     {sit:"Na UBS, a enfermeira pergunta sobre vape e pressão.",
+      choices:[
+        {t:"Negar e esconder",dmg:25,ok:false,fb:"❌ Esconder atrasa orientação e acompanhamento."},
+        {t:"Contar a verdade e pedir ajuda para parar",dmg:0,ok:true,fb:"✅ Com apoio, Rafa reduziu o uso e mediu a pressão com segurança."},
+        {t:"Dizer que vape é inofensivo",dmg:30,ok:false,fb:"❌ Nicotina e aerossóis não são inofensivos para vasos e pulmão."}]}],
+   lesson:"Vape não é 'seguro'. Nicotina mexe com vasos, batimentos e pressão."},
+  {id:"jejum_extremo",icon:"⏱️",title:"Jejum Extremo",color:C.yellow,
+   intro:"Sofia, 16 anos, está em jejum de 20h + treino pesado para 'secar'. Sente fraqueza e dor de cabeça.",
+   steps:[
+     {sit:"A amiga oferece café forte e pré-treino para aguentar o treino em jejum.",
+      choices:[
+        {t:"Aceitar e treinar assim mesmo",dmg:35,ok:false,fb:"❌ Jejum extremo + estimulante eleva risco de mal-estar e pressão instável."},
+        {t:"Parar o extremo, comer e treinar com segurança",dmg:0,ok:true,fb:"✅ Sofia ajustou a rotina com nutri. Resultado veio sem desmaio."},
+        {t:"Só cortar o pré-treino e manter o jejum radical",dmg:20,ok:false,fb:"⚠️ Melhor, mas jejum extremo ainda estressa o corpo."}]},
+     {sit:"O médico pergunta o objetivo do jejum.",
+      choices:[
+        {t:"Mentir que come normal",dmg:22,ok:false,fb:"❌ Sem honestidade, a orientação fica incompleta."},
+        {t:"Explicar a pressão estética e pedir plano realista",dmg:0,ok:true,fb:"✅ Plano alimentar sustentável baixou o estresse e estabilizou a PA."},
+        {t:"Pedir remédio para emagrecer rápido",dmg:30,ok:false,fb:"❌ Remédio sem indicação pode ser perigoso para pressão."}]}],
+   lesson:"Secar com extremo + estimulante não é saúde. Progresso sustentável protege o coração."},
+  {id:"remedio_alheio",icon:"💊",title:"Remédio da Avó",color:C.orange,
+   intro:"Tiago, 15 anos, mediu 150/95 na farmácia. Com medo, pensou em tomar o remédio de pressão da avó.",
+   steps:[
+     {sit:"A pressão veio alta uma vez. O que fazer agora?",
+      choices:[
+        {t:"Tomar o comprimido da avó escondido",dmg:40,ok:false,fb:"❌ Remédio de outra pessoa pode derrubar a PA ou mascarar causa."},
+        {t:"Repetir a medida e procurar UBS/adulto",dmg:0,ok:true,fb:"✅ Confirmação + orientação correta. Tiago evitou automedicação."},
+        {t:"Ignorar porque 'foi só uma vez'",dmg:25,ok:false,fb:"⚠️ Uma medida alta pede atenção, especialmente com sintomas."}]},
+     {sit:"Na consulta, perguntam se ele tomou alguma coisa por conta própria.",
+      choices:[
+        {t:"Esconder a ideia do remédio alheio",dmg:15,ok:false,fb:"⚠️ Informação incompleta atrasa cuidado."},
+        {t:"Contar tudo com honestidade",dmg:0,ok:true,fb:"✅ Transparência ajudou o plano certo."},
+        {t:"Pedir o mesmo remédio da avó",dmg:30,ok:false,fb:"❌ Dose e medicamento são individuais."}]}],
+   lesson:"Nunca tome remédio de outra pessoa. Medida alta pede repetir e buscar orientação."},
+  {id:"pretreino_aula",icon:"⚡",title:"Pré-treino na Aula",color:C.purple,
+   intro:"Helena toma pré-treino antes da aula de educação física para 'render mais'. No meio do jogo, sente tremor e pressão na cabeça.",
+   steps:[
+     {sit:"Helena está trêmula, com coração acelerado.",
+      choices:[
+        {t:"Tomar mais pré-treino para 'passar o efeito'",dmg:40,ok:false,fb:"❌ Mais estimulante piora taquicardia e risco."},
+        {t:"Parar, beber água, avisar o professor",dmg:0,ok:true,fb:"✅ O professor acionou a enfermaria. Situação controlada."},
+        {t:"Continuar jogando para não passar vergonha",dmg:28,ok:false,fb:"⚠️ Esforço + estimulante prolonga o risco."}]},
+     {sit:"Depois, ela quer manter performance sem susto.",
+      choices:[
+        {t:"Trocar pré-treino por sono, água e aquecimento",dmg:0,ok:true,fb:"✅ Performance melhorou sem palpitação."},
+        {t:"Usar só em dia de jogo oficial",dmg:20,ok:false,fb:"⚠️ Uso esporádico ainda pode disparar sintomas."},
+        {t:"Misturar café + pré-treino em dose menor",dmg:30,ok:false,fb:"❌ Soma de cafeína continua arriscada."}]}],
+   lesson:"Pré-treino não é obrigatório para render. Sono, água e técnica vencem estimulante."},
+  {id:"pressao_escola",icon:"🏫",title:"Triagem Escolar",color:C.teal,
+   intro:"Na feira de saúde da escola, a PA de Enzo deu 142/92. Ele quer esconder o papelzinho dos pais.",
+   steps:[
+     {sit:"A professora sugere avisar a família e repetir a medida.",
+      choices:[
+        {t:"Rasgar o papel e fingir que nada aconteceu",dmg:30,ok:false,fb:"❌ Esconder atrasa diagnóstico e cuidado."},
+        {t:"Mostrar aos responsáveis e ir à UBS",dmg:0,ok:true,fb:"✅ Investigação precoce achou hábitos de risco. Enzo mudou a tempo."},
+        {t:"Medir de novo sozinho só daqui a 1 ano",dmg:22,ok:false,fb:"⚠️ Esperar demais perde janela de prevenção."}]},
+     {sit:"Na UBS, perguntam sobre energético, sal e sono.",
+      choices:[
+        {t:"Mentir para 'não levar bronca'",dmg:20,ok:false,fb:"❌ Sem dados reais, o plano fica fraco."},
+        {t:"Contar a rotina completa com honestidade",dmg:0,ok:true,fb:"✅ Ajuste de sono e sódio baixou a PA nas reavaliações."},
+        {t:"Pedir remédio na hora sem mudança de hábito",dmg:18,ok:false,fb:"⚠️ Às vezes precisa medicação, mas hábitos são base — e só médico indica."}]}],
+   lesson:"Triagem escolar existe para proteger. Medida alterada pede conversa e acompanhamento — não segredo."},
+  {id:"suplemento_duvidoso",icon:"📦",title:"Suplemento Importado",color:C.amber,
+   intro:"Caio quer comprar um 'emagrecedor importado' sem rótulo claro, vendido no grupo da academia.",
+   steps:[
+     {sit:"O vendedor promete secar em 10 dias sem efeito colateral.",
+      choices:[
+        {t:"Comprar porque 'é natural'",dmg:35,ok:false,fb:"❌ Sem rótulo/registro, pode ter estimulante escondido que sobe a PA."},
+        {t:"Recusar e consultar nutricionista/médico",dmg:0,ok:true,fb:"✅ Profissional explicou o golpe. Caio evitou risco."},
+        {t:"Pedir amostra grátis para testar",dmg:25,ok:false,fb:"⚠️ Mesmo amostra pode conter substâncias perigosas."}]},
+     {sit:"Um amigo já está usando e oferece compartilhar.",
+      choices:[
+        {t:"Aceitar metade da dose do amigo",dmg:30,ok:false,fb:"❌ Compartilhar substância desconhecida é perigoso."},
+        {t:"Convencer o amigo a parar e buscar orientação",dmg:0,ok:true,fb:"✅ Os dois foram à UBS. Melhor prevenção em rede."},
+        {t:"Filmar e postar o 'antes e depois'",dmg:20,ok:false,fb:"⚠️ Glamourizar risco espalha comportamento perigoso."}]}],
+   lesson:"Suplemento sem procedência pode esconder estimulante. Saúde não se compra em grupo de mensagem."},
 ];
 
 function M5Intro({onStart}){
@@ -1965,7 +2358,7 @@ function M5Intro({onStart}){
         <div style={{fontFamily:"Impact,sans-serif",fontSize:13,letterSpacing:4,color:C.orange,marginBottom:8}}>MÓDULO 5</div>
         <div style={{fontFamily:"Impact,sans-serif",fontSize:30,color:C.white,lineHeight:1.1,marginBottom:12}}>CONSEQUÊNCIAS REAIS</div>
         <p style={{color:C.grayLt,fontSize:14,lineHeight:1.7}}>
-          Três histórias reais. Suas decisões determinam o que acontece.<br/><br/>
+          Quatro histórias sorteadas do banco ampliado. Suas decisões determinam o que acontece.<br/><br/>
           Cada escolha errada acumula dano ao corpo. Você está pronto?
         </p>
       </div>
@@ -1984,7 +2377,7 @@ function M5Intro({onStart}){
 }
 
 function M5Game({onFinish}){
-  const [scenarios]=useState(()=>shuffle([...M5_SCENARIOS_BANK]).slice(0,3));
+  const [scenarios]=useState(()=>shuffle([...M5_SCENARIOS_BANK]).slice(0,4));
   const [scenIdx,setScenIdx]=useState(0);
   const [stepIdx,setStepIdx]=useState(0);
   const [totalDmg,setTotalDmg]=useState(0);
@@ -2417,15 +2810,125 @@ const FINAL_QUIZ_BANK=[
    q:"Qual é um bom jeito de virar multiplicador de saúde?",
    opts:["Compartilhar informação confiável e incentivar medição","Assustar todo mundo com fake news","Prometer cura rápida","Receitar remédio para amigos"],correct:0,
    exp:"Adolescente também pode ajudar: falar sobre prevenção, orientar a medir pressão e buscar serviços de saúde."},
+  // ── extras M1 ─────────────────────────────────────────────────────────────
+  {id:"m1i",module:"Módulo 1",moduleColor:C.red,icon:"❤️",
+   q:"Por que anabolizante sem orientação médica é risco para a pressão?",
+   opts:["Porque sempre hidrata melhor","Porque pode elevar a PA e sobrecarregar o coração","Porque reduz o sódio automaticamente","Porque só afeta a pele"],correct:1,
+   exp:"Anabolizantes e muitos estimulantes podem elevar pressão, batimentos e trazer danos a órgãos."},
+  {id:"m1j",module:"Módulo 1",moduleColor:C.red,icon:"❤️",
+   q:"Qual combinação é especialmente arriscada para o coração do adolescente?",
+   opts:["Água + caminhada","Sono + fruta","Energético + treino intenso / anabolizante","Alongamento + respiração"],correct:2,
+   exp:"Estimulante + esforço (ou anabolizante) pode disparar batimentos, pressão e mal-estar."},
+  {id:"m1k",module:"Módulo 1",moduleColor:C.red,icon:"❤️",
+   q:"O que fazer se um 'emagrecedor' sem rótulo for oferecido na academia?",
+   opts:["Comprar porque é natural","Recusar e buscar orientação profissional","Dividir a dose com amigo","Postar o antes e depois"],correct:1,
+   exp:"Produto sem procedência pode esconder estimulantes que sobem a pressão."},
+  {id:"m1l",module:"Módulo 1",moduleColor:C.red,icon:"❤️",
+   q:"Qual hábito ajuda mais que atalho químico para mudar o corpo?",
+   opts:["Treino consistente, sono e alimentação","Ciclo curto de anabolizante","Jejum extremo todo dia","Pré-treino em dose dupla"],correct:0,
+   exp:"Resultado sustentável vem de rotina — não de substância irregular."},
+  // ── extras M2 ─────────────────────────────────────────────────────────────
+  {id:"m2i",module:"Módulo 2",moduleColor:C.amber,icon:"🧬",
+   q:"Se alguém da família usa remédio para pressão, o que isso sugere?",
+   opts:["Que você nunca precisará medir","Que vale acompanhar hábitos e medir mais cedo","Que todos devem tomar o mesmo remédio","Que esporte fica proibido"],correct:1,
+   exp:"Tratamento na família é pista de risco e de cuidado preventivo — não cópia de remédio."},
+  {id:"m2j",module:"Módulo 2",moduleColor:C.amber,icon:"🧬",
+   q:"Qual atitude familiar protege contra hipertensão?",
+   opts:["Esconder diagnósticos","Conversar sobre PA, AVC, diabetes e hábitos","Usar remédio um do outro","Evitar UBS juntos"],correct:1,
+   exp:"Conversar revela padrões e abre caminho para prevenção em rede."},
+  {id:"m2k",module:"Módulo 2",moduleColor:C.amber,icon:"🧬",
+   q:"Histórico familiar de HAS significa que:",
+   opts:["A doença é inevitável","O risco sobe, mas hábitos ainda mudam o jogo","Só importa depois dos 70 anos","Exercício piora tudo"],correct:1,
+   exp:"Genes aumentam risco; prevenção e acompanhamento reduzem complicações."},
+  {id:"m2l",module:"Módulo 2",moduleColor:C.amber,icon:"🧬",
+   q:"Por que perguntar sobre AVC/infarto precoce na família ajuda?",
+   opts:["Porque é fofoca inútil","Porque sinaliza risco cardiovascular mais alto","Porque substitui todo exame","Porque cura hipertensão"],correct:1,
+   exp:"Eventos precoces na família são alerta para medir e cuidar mais cedo."},
+  // ── extras M3 ─────────────────────────────────────────────────────────────
+  {id:"m3i",module:"Módulo 3",moduleColor:C.green,icon:"🛡️",
+   q:"Qual é a melhor resposta se oferecerem anabolizante na academia?",
+   opts:["Aceitar para secar rápido","Recusar e buscar plano com profissional","Usar metade da dose","Misturar com energético"],correct:1,
+   exp:"Recusar ciclo informal e buscar orientação é prevenção cardiovascular."},
+  {id:"m3j",module:"Módulo 3",moduleColor:C.green,icon:"🛡️",
+   q:"Como reduzir sódio oculto de verdade?",
+   opts:["Só tirar o saleiro e manter miojo diário","Ler rótulo e trocar temperos prontos por ervas","Trocar sal por shoyu à vontade","Beber menos água"],correct:1,
+   exp:"Sódio escondido está em industrializados; rótulo e tempero natural ajudam."},
+  {id:"m3k",module:"Módulo 3",moduleColor:C.green,icon:"🛡️",
+   q:"Qual estratégia deixa o game/tela menos arriscado para a pressão?",
+   opts:["Pausas, água e horário de sono","Maratonar 6h sem levantar","Virar a noite na ranked","Salgadinho + refrigerante sem pausa"],correct:0,
+   exp:"Pausas e sono quebram o combo sedentarismo + estresse."},
+  {id:"m3l",module:"Módulo 3",moduleColor:C.green,icon:"🛡️",
+   q:"Qual uso do SUS/UBS ajuda na prevenção?",
+   opts:["Só ir em emergência grave","Medir pressão e fazer acompanhamento gratuito","Nunca ir se estiver bem","Pedir remédio de outra pessoa"],correct:1,
+   exp:"UBS mede pressão de graça e apoia prevenção familiar."},
+  // ── extras M4 ─────────────────────────────────────────────────────────────
+  {id:"m4i",module:"Módulo 4",moduleColor:C.red,icon:"🔍",
+   q:"Qual sintoma combina mais com alerta de pressão muito alta?",
+   opts:["Dor de cabeça na nuca com visão turva","Dor de joelho isolada","Coceira leve","Unha quebradiça"],correct:0,
+   exp:"Cefaleia occipital + visão turva são sinais clássicos de alerta."},
+  {id:"m4j",module:"Módulo 4",moduleColor:C.red,icon:"🔍",
+   q:"Por que febre alta NÃO confirma hipertensão?",
+   opts:["Porque febre é típica de infecção, não de HAS","Porque febre sempre baixa a pressão","Porque só idoso tem febre","Porque febre cura vasos"],correct:0,
+   exp:"Febre aponta infecção; HAS severa tem outros sinais."},
+  {id:"m4k",module:"Módulo 4",moduleColor:C.red,icon:"🔍",
+   q:"Se houver falta de ar + dor de cabeça forte, o melhor é:",
+   opts:["Ignorar e dormir","Contar para adulto e buscar avaliação","Tomar energético","Aumentar o sal"],correct:1,
+   exp:"Sinais fortes pedem ajuda — não automedicação."},
+  {id:"m4l",module:"Módulo 4",moduleColor:C.red,icon:"🔍",
+   q:"Qual frase é verdadeira sobre sintomas de HAS?",
+   opts:["Sempre doem todos os dias","Podem faltar por anos enquanto o dano acumula","Só aparecem ao correr","Sempre vêm com coceira"],correct:1,
+   exp:"A 'assassina silenciosa' pode não dar sintoma cedo."},
+  // ── extras M5 ─────────────────────────────────────────────────────────────
+  {id:"m5i",module:"Módulo 5",moduleColor:C.orange,icon:"⚠️",
+   q:"Qual consequência está ligada à HAS não controlada?",
+   opts:["AVC, infarto e dano renal","Crescimento ilimitado de músculo","Imunidade perfeita","Visão noturna"],correct:0,
+   exp:"Órgãos-alvo: cérebro, coração, rins e olhos."},
+  {id:"m5j",module:"Módulo 5",moduleColor:C.orange,icon:"⚠️",
+   q:"Em suspeita de AVC, a melhor ação inicial é:",
+   opts:["Esperar passar","Ligar SAMU 192","Dar aspirina de qualquer jeito","Fazer exercício"],correct:1,
+   exp:"Tempo é cérebro. SAMU inicia cuidado rápido."},
+  {id:"m5k",module:"Módulo 5",moduleColor:C.orange,icon:"⚠️",
+   q:"Por que anabolizante entra na conversa de consequências?",
+   opts:["Porque melhora sempre a PA","Porque pode acelerar dano cardiovascular","Porque substitui treino","Porque é obrigatório na academia"],correct:1,
+   exp:"Uso irregular eleva risco de pressão alta e sobrecarga cardíaca."},
+  {id:"m5l",module:"Módulo 5",moduleColor:C.orange,icon:"⚠️",
+   q:"Obesidade na adolescência aumenta risco de HAS porque:",
+   opts:["Não tem relação","Excesso de peso e inflamação mexe com a pressão","Só afeta a pele","Impede qualquer esporte para sempre"],correct:1,
+   exp:"Peso em excesso é grande motor de HAS jovem; perda moderada ajuda."},
+  // ── extras M6 ─────────────────────────────────────────────────────────────
+  {id:"m6i",module:"Módulo 6",moduleColor:C.teal,icon:"🏥",
+   q:"Qual número chama o SAMU no Brasil?",
+   opts:["190","192","193","180"],correct:1,
+   exp:"192 = SAMU, 24h, gratuito."},
+  {id:"m6j",module:"Módulo 6",moduleColor:C.teal,icon:"🏥",
+   q:"Como ajudar um familiar hipertenso no dia a dia?",
+   opts:["Lembrar medicação e hábitos, sem trocar remédio sozinho","Misturar remédios para 'acelerar'","Esconder a pressão alta","Oferecer sal extra"],correct:0,
+   exp:"Apoio prático + adesão + hábitos; mudança de remédio é com profissional."},
+  {id:"m6k",module:"Módulo 6",moduleColor:C.teal,icon:"🏥",
+   q:"Por que guardar foto das caixas de remédio ajuda?",
+   opts:["Porque fica bonito no feed","Porque em emergência a equipe precisa saber o que a pessoa usa","Porque substitui consulta","Porque evita beber água"],correct:1,
+   exp:"Informação de medicação poupa minutos críticos."},
+  {id:"m6l",module:"Módulo 6",moduleColor:C.teal,icon:"🏥",
+   q:"Onde medir pressão de graça com a família?",
+   opts:["Somente hospital particular","UBS / posto de saúde (SUS)","Só em competição esportiva","Em casa sem aparelho, adivinhando"],correct:1,
+   exp:"UBS oferece medição gratuita em todo o Brasil."},
 ];
 
-// Sorteia 1 pergunta de cada módulo = 6 perguntas diferentes a cada jogo
+// Sorteia perguntas do quiz final: 2 por módulo (12 total), intercaladas para módulos diferentes em sequência
+const FINAL_QUIZ_PER_MODULE = 2;
 function pickFinalQuiz(){
   const modules=["Módulo 1","Módulo 2","Módulo 3","Módulo 4","Módulo 5","Módulo 6"];
-  return modules.map(mod=>{
-    const pool=FINAL_QUIZ_BANK.filter(q=>q.module===mod);
-    return pool[Math.floor(Math.random()*pool.length)];
+  const piles=modules.map(mod=>{
+    const pool=shuffle(FINAL_QUIZ_BANK.filter(q=>q.module===mod));
+    return pool.slice(0, FINAL_QUIZ_PER_MODULE);
   });
+  // intercala: rodada1 uma de cada módulo (ordem sorteada), depois rodada2
+  const out=[];
+  for(let round=0; round<FINAL_QUIZ_PER_MODULE; round++){
+    const order=shuffle([...piles.keys()]);
+    order.forEach(i=>{ if(piles[i][round]) out.push(piles[i][round]); });
+  }
+  return out;
 }
 
 function QuizFinalIntro({finalQuiz,onStart}){
@@ -2435,7 +2938,7 @@ function QuizFinalIntro({finalQuiz,onStart}){
         <div style={{fontSize:64,marginBottom:12,animation:"hb 1.4s ease infinite"}}>🎯</div>
         <div style={{fontFamily:"Impact,sans-serif",fontSize:13,letterSpacing:4,color:C.purple,marginBottom:8}}>QUIZ FINAL</div>
         <div style={{fontFamily:"Impact,sans-serif",fontSize:30,color:C.white,lineHeight:1.1,marginBottom:12}}>DESAFIO DO MESTRE</div>
-        <p style={{color:C.grayLt,fontSize:14,lineHeight:1.7}}>Uma pergunta de cada módulo para testar tudo que você aprendeu. Você está pronto?</p>
+        <p style={{color:C.grayLt,fontSize:14,lineHeight:1.7}}>12 perguntas sorteadas do banco ampliado — 2 de cada módulo, intercaladas. Você está pronto?</p>
       </div>
       <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:8}}>
         {finalQuiz.map(q=>(
@@ -2446,7 +2949,7 @@ function QuizFinalIntro({finalQuiz,onStart}){
         ))}
       </div>
       <div style={{background:C.card,borderRadius:14,padding:14,border:`1px solid ${C.border}`}}>
-        {[["🎯","6 perguntas — uma de cada módulo"],["✅","Acerto: +20 pontos"],["❌","Erro: feedback educativo"],["🏆","Acerte tudo: título MESTRE DA SAÚDE"]].map(([ic,tx])=>(
+        {[["🎯","12 perguntas — 2 de cada módulo, intercaladas"],["✅","Acerto: +20 pontos"],["❌","Erro: feedback educativo"],["🏆","Acerte tudo: título MESTRE DA SAÚDE"]].map(([ic,tx])=>(
           <div key={tx} style={{display:"flex",alignItems:"center",gap:10,marginBottom:8}}>
             <span style={{fontSize:16,flexShrink:0}}>{ic}</span>
             <span style={{color:C.grayLt,fontSize:13}}>{tx}</span>
@@ -2691,6 +3194,7 @@ const CAT_TIPS={
   "🧬 Família":{good:"Bom conhecimento familiar! 🧬",tip:"Se tem HAS na família seu risco é maior — mas hábitos saudáveis podem quebrar esse ciclo geracional!"},
   "🥤 Bebidas":{good:"Ótimas escolhas de bebida! 🥤",tip:"Energético, refrigerante e álcool sobem a pressão. Água é o melhor drink pra saúde — sem discussão!"},
   "🩺 Saúde":{good:"Você cuida da sua saúde! 🩺",tip:"Medir pressão pelo menos 1x/ano é essencial — a hipertensão não dói, mas faz estrago silenciosamente."},
+  "💉 Anabolizantes":{good:"Longe de atalhos perigosos! 💪",tip:"Anabolizante e estimulante sem orientação podem elevar a PA, sobrecarregar o coração e trazer dano sério. Treino + sono + comida vencem 'bomba'."},
 };
 
 const MODULE_REPORT={
@@ -2713,6 +3217,7 @@ const CATEGORY_ACTIONS={
   "🧬 Família":"Pergunte em casa quem tem pressão alta, AVC, infarto, diabetes ou usa remédio contínuo.",
   "🥤 Bebidas":"Troque refrigerante ou energético por água em pelo menos uma refeição por dia.",
   "🩺 Saúde":"Descubra onde medir pressão perto de casa: UBS, farmácia ou ação de saúde da escola.",
+  "💉 Anabolizantes":"Recuse ciclo/estimulante sem receita e converse com profissional de saúde ou adulto de confiança.",
 };
 
 function pct(n,max){return max>0?Math.max(0,Math.min(100,Math.round((n/max)*100))):0;}
@@ -2748,7 +3253,9 @@ function buildSmartReport({m1Answers,m1Questions,m1Risk,quizAnswers,finalQuiz,m3
 
   const preventionHits=(m3Responses||[]).filter(r=>r?.hit).length;
   const preventionPoints=(m3Responses||[]).reduce((s,r)=>s+(r?.total||0),0);
-  const preventionMax=PREVENTION_CHALLENGES.reduce((s,ch)=>s+ch.points+ch.bonusPoints,0);
+  const playedN=Math.max(1,(m3Responses||[]).length||M3_CHALLENGES_PER_GAME);
+  const avgPts=PREVENTION_CHALLENGES.reduce((s,ch)=>s+ch.points+ch.bonusPoints,0)/PREVENTION_CHALLENGES.length;
+  const preventionMax=Math.round(avgPts*playedN);
   const preventionPct=pct(preventionPoints,preventionMax);
   const foundKeywords=[...new Set((m3Responses||[]).flatMap(r=>[...(r?.found||[]),...(r?.bonus||[])]))];
   const allies=[...new Set((m3Responses||[]).flatMap(r=>r?.newAllies||[]))];
@@ -2768,7 +3275,7 @@ function buildSmartReport({m1Answers,m1Questions,m1Risk,quizAnswers,finalQuiz,m3
   const domains=[
     {id:"habits",label:"Hábitos de risco",value:habitScore,color:levelColor(habitScore),note:`Risco pessoal estimado: ${m1Risk||0}%`},
     {id:"knowledge",label:"Conhecimento geral",value:quizPct,color:levelColor(quizPct),note:`Quiz final: ${quizCorrect}/${quizTotal||0}`},
-    {id:"prevention",label:"Prevenção prática",value:preventionPct,color:levelColor(preventionPct),note:`${preventionHits}/${PREVENTION_CHALLENGES.length} respostas abertas completas`},
+    {id:"prevention",label:"Prevenção prática",value:preventionPct,color:levelColor(preventionPct),note:`${preventionHits}/${(m3Responses||[]).length||M3_CHALLENGES_PER_GAME} planos fortes`},
     {id:"symptoms",label:"Sinais de alerta",value:symptomPct,color:levelColor(symptomPct),note:m4Perfect?"Caçada perfeita":"Reconhecimento de sintomas severos"},
     {id:"consequences",label:"Decisão em crise",value:consequencePct,color:levelColor(consequencePct),note:`Dano evitado: ${Math.max(0,m5Score||0)}/60 pts`},
     {id:"action",label:"Ação familiar",value:actionPct,color:levelColor(actionPct),note:`Compromissos assumidos: ${Math.round((m6Score||0)/15)}/${M6_ACTIONS.length}`},
@@ -2909,7 +3416,7 @@ function ReportScreen({playerName,m1Answers,m1Questions,m1Risk,m1Score,quizAnswe
       {/* Estatísticas dos módulos */}
       <div>
         <div style={{fontFamily:"Impact,sans-serif",fontSize:18,color:C.white,letterSpacing:3,marginBottom:4}}>📈 ESTATÍSTICAS DO DESAFIO</div>
-        <p style={{color:C.gray,fontSize:12,marginTop:0,marginBottom:14}}>Pontuação total: {totalScore} pts · planos fortes: {preventionHits}/{PREVENTION_CHALLENGES.length} · cartas-chave: {foundKeywords.length} · aliados: {allies.length}/{ALLIES.length}</p>
+        <p style={{color:C.gray,fontSize:12,marginTop:0,marginBottom:14}}>Pontuação total: {totalScore} pts · planos fortes: {preventionHits}/{(m3Responses||[]).length||M3_CHALLENGES_PER_GAME} · cartas-chave: {foundKeywords.length} · aliados: {allies.length}/{ALLIES.length}</p>
         <div style={{display:"flex",flexDirection:"column",gap:8}}>
           {moduleStats.map(m=>(
             <div key={m.module} style={{background:C.surface,border:`1px solid ${m.color}33`,borderRadius:12,padding:"10px 13px"}}>
@@ -3198,6 +3705,7 @@ export default function PressaoQuest(){
   const [detailQueue,setDetailQueue]=useState([]);
   const [detailIdx,setDetailIdx]=useState(0);
   const [m2InheritedRisk,setM2InheritedRisk]=useState(0);
+  const [m3Challenges,setM3Challenges]=useState(()=>pickPreventionChallenges());
   const [m3Responses,setM3Responses]=useState([]);
   const [m3ChalIdx,setM3ChalIdx]=useState(0);
   const [m3UnlockedAllies,setM3UnlockedAllies]=useState([]);
@@ -3235,7 +3743,7 @@ export default function PressaoQuest(){
     setScreen("m2sel");
   };
   const editMember=(id)=>{const idx=detailQueue.indexOf(id);if(idx>=0){setDetailIdx(idx);setScreen("m2detail");}else{const nq=[...detailQueue,id];setDetailQueue(nq);setDetailIdx(nq.length-1);setScreen("m2detail");}};
-  const finishM2=()=>{SFX.unlock();setM3Responses([]);setM3ChalIdx(0);setM3UnlockedAllies([]);setM3Combo(0);setScreen("m3intro");};
+  const finishM2=()=>{SFX.unlock();setM3Challenges(pickPreventionChallenges());setM3Responses([]);setM3ChalIdx(0);setM3UnlockedAllies([]);setM3Combo(0);setScreen("m3intro");};
 
   // M3
   const submitM3=(resp)=>{
@@ -3245,7 +3753,7 @@ export default function PressaoQuest(){
     setM3UnlockedAllies(newAllies);
     const newCombo=resp.hit?m3Combo+1:0;
     setM3Combo(newCombo);
-    if(m3ChalIdx<PREVENTION_CHALLENGES.length-1){setM3ChalIdx(i=>i+1);}
+    if(m3ChalIdx<m3Challenges.length-1){setM3ChalIdx(i=>i+1);}
     else{setScreen("m3result");}
   };
 
@@ -3259,7 +3767,7 @@ export default function PressaoQuest(){
     setScreen("home");setPlayerName("Jogador");setM1Answers([]);setM1Score(0);setM1Risk(0);
     setM1Questions([]);
     setMembers(initMembers());setExtraMembers([]);setDetailQueue([]);setDetailIdx(0);setM2InheritedRisk(0);
-    setM3Responses([]);setM3ChalIdx(0);setM3UnlockedAllies([]);setM3Combo(0);setShowCompendium(false);
+    setM3Challenges(pickPreventionChallenges());setM3Responses([]);setM3ChalIdx(0);setM3UnlockedAllies([]);setM3Combo(0);setShowCompendium(false);
     setM4Score(0);setM4Perfect(false);setM5Score(0);setM6Score(0);setFinalQuiz(pickFinalQuiz());setQuizScore(0);setQuizAnswers([]);
   };
 
@@ -3270,7 +3778,7 @@ export default function PressaoQuest(){
     if(["m2sel","m2detail","m2tree"].includes(target)){setM1Risk(2);}
     if(["m3intro","m3challenge","m3result"].includes(target)){
       setM1Risk(2);
-      if(target==="m3result"){setM3Responses(PREVENTION_CHALLENGES.map(()=>({hit:true,total:10,newAllies:[]})));setM3ChalIdx(0);}
+      if(target==="m3result"){const ch=pickPreventionChallenges();setM3Challenges(ch);setM3Responses(ch.map(()=>({hit:true,total:10,newAllies:[]})));setM3ChalIdx(0);}
       else{setM3Responses([]);setM3ChalIdx(0);setM3UnlockedAllies([]);setM3Combo(0);}
     }
     if(target==="m4result"){setM4Score(80);setM4Perfect(true);}
@@ -3308,10 +3816,10 @@ export default function PressaoQuest(){
         {screen==="m3challenge"&&(
           <M3Challenge
             key={m3ChalIdx}
-            challenge={PREVENTION_CHALLENGES[m3ChalIdx]}
+            challenge={m3Challenges[m3ChalIdx]}
             onSubmit={submitM3}
             challengeIndex={m3ChalIdx}
-            totalChallenges={PREVENTION_CHALLENGES.length}
+            totalChallenges={m3Challenges.length}
             unlockedAllies={m3UnlockedAllies}
             combo={m3Combo}
           />
